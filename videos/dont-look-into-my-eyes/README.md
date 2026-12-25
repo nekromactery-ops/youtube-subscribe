@@ -14,5 +14,6 @@ Everything is generated from code: vector characters, backgrounds, music and sou
 | `engine.js`, `render.js` | Animation, lip sync, subtitles, frame rendering |
 | `voice.py`, `audio.py` | Voice acting, music, sound effects, mix |
 | `extras.js` | English `.srt` and thumbnail |
+| `thumbnail.js` | YouTube thumbnail `out/thumbnail_love.png` |
 
 Rebuild with `KOKORO_DIR=/path/to/models bash build.sh`. The result goes to `out/`.
