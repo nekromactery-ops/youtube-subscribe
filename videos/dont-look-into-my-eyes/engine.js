@@ -1,5 +1,5 @@
 // Turns story.js shots plus the voice timeline into frames.
-const r=require('./rig'),s=require('./sets');const {clamp,lerp,seg,pop,rnd,el,fs,line,heart,TAU,O}=r;
+const r=require('./rig'),s=require('./sets'),live=require('./live'),fx=require('./fx');const {clamp,lerp,seg,pop,rnd,el,fs,line,heart,TAU,O}=r;
 const E={ok:{eye:'open',smile:.45,brow:[0,0],look:[0,0],blush:.35},happy:{eye:'open',smile:1,brow:[0,.5],look:[0,0],blush:.5},joy:{eye:'happy',smile:1,brow:[0,.7],blush:.6},love:{eye:'hearts',smile:1,brow:[.3,1],blush:1},
  sad:{eye:'open',smile:-.5,brow:[.8,.1],look:[0,.55],blush:.2},scared:{eye:'wide',smile:-.8,brow:[.8,1.1],look:[0,0],blush:.1},angry:{eye:'open',smile:-.7,brow:[-.9,-.5],look:[0,0],blush:.4},smug:{eye:'half',smile:.9,brow:[-.1,.3],look:[0,0],blush:.4},
  meh:{eye:'half',smile:-.15,brow:[0,-.1],look:[0,0],blush:.2},shock:{eye:'wide',smile:-.2,brow:[.2,1.5],look:[0,0],blush:.3},shy:{eye:'open',smile:.35,brow:[.6,.4],look:[.5,.6],blush:1},calm:{eye:'closed',smile:.6,brow:[.1,.2],blush:.4},brave:{eye:'open',smile:.1,brow:[-.35,-.05],look:[0,0],blush:.5},warm:{eye:'open',smile:.7,brow:[.4,.3],look:[0,0],blush:.55}};
@@ -20,9 +20,10 @@ function vis(c,W,H,s1){}
 function scene(c,sh,t,T){const q={t,T,D:sh.d,n:i=>sh.beats[i]?t-sh.beats[i].t:-99,end:t-sh.d,act:k=>actor(sh,k,t),sh};
  let cam=[...(sh.cam||[960,540,1])];sh.beats.forEach(b=>{if(b.p.cam&&t>=b.t+(b.p.camAt||0)){const k=b.p.cut?1:seg(t,b.t+(b.p.camAt||0),b.t+(b.p.camAt||0)+(b.p.camd||.7));cam=cam.map((v,i)=>lerp(v,b.p.cam[i],k))}});
  const z0=sh.push??.035;cam[2]*=1+z0*t/Math.max(3,sh.d);let sx=0,sy=0;if(sh.shake){const a=typeof sh.shake=='function'?sh.shake(q):sh.shake;sx=Math.sin(T*47)*a;sy=Math.cos(T*59)*a}
+ const amb=sh.amb||(typeof sh.set=='string'?sh.set:null),lk=fx.look(amb),soft=clamp((cam[2]-1.42)/.55);
  c.save();c.translate(960+sx,540+sy);c.rotate(sh.roll?(typeof sh.roll=='function'?sh.roll(q):sh.roll):Math.sin(T*.5)*.002);c.scale(cam[2],cam[2]);c.translate(-cam[0],-cam[1]);
  if(sh.scroll){const w=1610,v=(T*sh.scroll)%w;for(const o of[-w,0,w,2*w]){c.save();c.beginPath();c.rect(-300-v+o,-170,w+2,1420);c.clip();c.translate(-v+o,0);s.draw(c,sh.set);c.restore()}}else if(typeof sh.set=='string')s.draw(c,sh.set);else if(sh.set)sh.set(c,q);
- sh.back&&sh.back(c,q);
+ amb&&live.back[amb]&&live.back[amb](c,q);if(amb&&soft>0&&!sh.scroll)fx.defocus(c.canvas,c,soft);sh.back&&sh.back(c,q);const m=c.getTransform(),people=[];
  const keys=Object.keys(sh.a||{}).map((k,i)=>[k,actor(sh,k,t),i]).sort((a,b)=>(a[1].z??a[1].y)-(b[1].z??b[1].y)||a[2]-b[2]);
  for(const[k,o,i]of keys){if(o.hide||o.x<-900||o.x>2900)continue;const v=o.v||(o.n=='nekro'?'N':o.n);let e=Math.max(env(sh,v,t),o.crowd&&!o.mute?env(sh,'crowd',t):0);const sd=o.seed??i*1.7+1;const p={...o,seed:sd};
   p.open=Math.max(e>0?.1+e*.85:0,o.open||0);if(e>0){p.tilt=(o.tilt||0)+Math.sin(T*6+sd)*.035*(.4+e);p.brow=[p.brow[0],p.brow[1]+e*.35]}
@@ -34,9 +35,12 @@ function scene(c,sh,t,T){const q={t,T,D:sh.d,n:i=>sh.beats[i]?t-sh.beats[i].t:-9
   if(o.jump)p.hop=(o.hop||0)+Math.abs(Math.sin(T*(o.jv||7)+sd*1.3))*o.jump;if(o.sway2){p.lean=(o.lean||0)+Math.sin(T*3+sd)*.05*o.sway2}
   if(o.shiver)p.x+=Math.sin(T*50)*o.shiver;
   if(o.dance){const u=T*TAU*1.0;p.hop=Math.abs(Math.sin(u))*22;p.lean=Math.sin(u)*.09;p.tilt=-Math.sin(u)*.12;p.la=[-120+Math.sin(u)*40,-330-Math.cos(u)*90];p.ra=[120+Math.sin(u)*40,-330+Math.cos(u)*90];p.lf=[-34-Math.max(0,Math.sin(u))*20,-Math.max(0,Math.sin(u))*30];p.rf=[34+Math.max(0,-Math.sin(u))*20,-Math.max(0,-Math.sin(u))*30]}
-  r.person(c,o.n,p,T)}
- sh.front&&sh.front(c,q);c.restore();
+  people.push([o,p])}
+ const near=people.length>5?people.filter(([o])=>!o.crowd).slice(-5):people;fx.ground(c,m,lk,near.filter(([o,p])=>!p.noLegs&&!p.sit&&p.y<1070).map(([o,p])=>[p.y,g=>r.person(g,o.n,{...p,noShadow:1,glow:0},T)]));
+ const ac=fx.begin(m);for(const[o,p]of people)r.person(ac,o.n,p,T);if(people.length)fx.end(c,lk,Math.min(1.5,cam[2]/1.3));
+ amb&&live.front[amb]&&live.front[amb](c,q);sh.front&&sh.front(c,q);c.restore();
  const tn=sh.tint&&(typeof sh.tint=='function'?sh.tint(q):sh.tint);if(tn&&TINT[tn]){c.save();c.globalCompositeOperation=TINT[tn][0];c.fillStyle=TINT[tn][1];c.fillRect(0,0,1920,1080);c.restore()}
+ amb&&live.screen[amb]&&cam[2]<1.75&&live.screen[amb](c,q);const hit=Math.hypot(sx,sy);fx.finish(c.canvas,c,lk,{split:sh.shake?clamp((hit-6)/6)*6:0});
  sh.post&&(c.save(),c.translate(960+sx,540+sy),c.scale(cam[2],cam[2]),c.translate(-cam[0],-cam[1]),sh.post(c,q),c.restore());
  const g=c.createRadialGradient(960,520,620,960,540,1240);g.addColorStop(0,'rgba(20,5,50,0)');g.addColorStop(1,'rgba(20,5,50,.34)');c.fillStyle=g;c.fillRect(0,0,1920,1080);
  sh.hud&&sh.hud(c,q)}

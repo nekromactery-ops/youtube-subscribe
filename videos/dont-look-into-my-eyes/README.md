@@ -8,6 +8,9 @@ Everything is generated from code: vector characters, backgrounds, music and sou
 | --- | --- |
 | `story1.js`, `story2.js` | Script, staging and camera for every shot |
 | `rig.js`, `sets.js`, `props.js`, `crowd.js` | Characters, backgrounds, props |
+| `details.js` | Small set dressing, extra corridors, science lab, street, second cafeteria corner |
+| `live.js` | Things that move by themselves: bees, birds, cats, traffic, steam, dust, lights |
+| `fx.js` | Screen effects: glow, rim light, reflections, depth of field, colour grade |
 | `engine.js`, `render.js` | Animation, lip sync, subtitles, frame rendering |
 | `voice.py`, `audio.py` | Voice acting, music, sound effects, mix |
 | `extras.js` | English `.srt` and thumbnail |
