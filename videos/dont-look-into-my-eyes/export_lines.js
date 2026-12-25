@@ -1,0 +1,1 @@
+require('fs').writeFileSync('build/story.json',JSON.stringify(require('./story2').map(s=>({id:s.id,m:s.m,head:s.head,tail:s.tail,beats:s.beats.map(([w,x,p={}])=>({who:w,text:x,sp:p.sp,gap:p.gap,sfx:p.sfx}))}))))

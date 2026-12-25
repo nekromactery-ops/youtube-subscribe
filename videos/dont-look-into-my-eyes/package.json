@@ -1,0 +1,1 @@
+{"name":"dont-look-into-my-eyes","private":true,"scripts":{"build":"bash build.sh"},"dependencies":{"@napi-rs/canvas":"*"}}
