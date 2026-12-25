@@ -8,7 +8,7 @@ const FPS=TL.fps,total=Math.round(TL.dur*FPS);const cv=createCanvas(1920,1080),c
 module.exports={shots};
 (async()=>{const m=process.argv[2];
  if(m=='video'){const[k,n]=[+process.argv[3],+process.argv[4]];const a=Math.round(total*k/n),b=Math.round(total*(k+1)/n);
-  const ff=spawn('ffmpeg',['-y','-loglevel','error','-f','rawvideo','-pix_fmt','rgba','-s','1920x1080','-r',FPS,'-i','-','-c:v','libx264','-preset','veryfast','-threads','1','-crf','17','-pix_fmt','yuv420p','-g','48',`${__dirname}/build/part_${k}.mp4`],{stdio:['pipe','inherit','inherit']});
+  const ff=spawn('ffmpeg',['-y','-loglevel','error','-f','rawvideo','-pix_fmt','rgba','-s','1920x1080','-r',FPS,'-i','-','-c:v','libx264','-preset','veryfast','-threads','1','-crf','18.5','-pix_fmt','yuv420p','-g','48',`${__dirname}/build/part_${k}.mp4`],{stdio:['pipe','inherit','inherit']});
   for(let f=a;f<b;f++){frame(c,shots,f/FPS);if(!ff.stdin.write(Buffer.from(cv.data())))await once(ff.stdin,'drain');if((f-a)%480==0)fs.writeFileSync(`${__dirname}/build/prog_${k}`,`${f-a}/${b-a}`)}
   ff.stdin.end();await once(ff,'close');fs.writeFileSync(`${__dirname}/build/prog_${k}`,'done')}
  else if(m=='sheet'){const[a,b,out]=[+process.argv[3],+process.argv[4],process.argv[5]];const L=[];for(const s of shots.slice(a,b))s.beats.forEach((q,i)=>{L.push([s,s.t+q.t+Math.min(q.d*.75,q.d-.05)])});
