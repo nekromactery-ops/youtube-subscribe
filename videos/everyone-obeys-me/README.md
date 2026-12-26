@@ -13,6 +13,7 @@ Everything is generated from code: characters, backgrounds, music and sound effe
 | `props.js`, `inserts.js`, `fx.js` | Props, full-screen cutaways, choice screens, glow and colour |
 | `voice.py`, `audio.py` | Voice acting, music, sound effects, mix |
 | `extras.js`, `thumbnail.js` | English `.srt` and YouTube thumbnail |
+| `thumbnail2.js` | Clickbait thumbnail `out/thumbnail_clickbait.png` |
 
 ## Rebuild
 
