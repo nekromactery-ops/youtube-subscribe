@@ -1,0 +1,1 @@
+{"name":"everyone-obeys-me","private":true,"scripts":{"build":"bash build.sh"},"dependencies":{"@napi-rs/canvas":"*"}}
