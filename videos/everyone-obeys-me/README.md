@@ -14,6 +14,7 @@ Everything is generated from code: characters, backgrounds, music and sound effe
 | `voice.py`, `audio.py` | Voice acting, music, sound effects, mix |
 | `extras.js`, `thumbnail.js` | English `.srt` and YouTube thumbnail |
 | `thumbnail2.js` | Clickbait thumbnail `out/thumbnail_clickbait.png` |
+| `thumbnail3.js` | Thumbnail in the look of the video `out/thumbnail_love.png` |
 
 ## Rebuild
 

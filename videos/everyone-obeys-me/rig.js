@@ -118,7 +118,7 @@ function eye(c,k,x,y,side,e,T){let kind=e.eye||'open';if(kind=='none'||(e.patch&
  let b=1;if(!['closed','happy','hearts'].includes(kind)){const s=e.seed||1,p=(T*.31+s*.37)%1;b=p<.03?Math.abs(p-.015)/.015:1}
  if(kind=='closed'){fs(c,'M-20 4C-10 14 10 14 20 4',null,7)}
  else if(kind=='happy'){fs(c,'M-20 8C-12 -10 12 -10 20 8',null,7)}
- else if(kind=='hearts'){const z=.8+.09*Math.sin(T*9);heart(c,0,2,z,'#ee2b52',5)}
+ else if(kind=='hearts'){const z=.8+.09*Math.sin(T*9);heart(c,0,2,z,'#ee2b52',5);if(e.lashes)fs(c,side<0?'M-26 -18L-37 -25M-19 -27L-26 -38':'M26 -18L37 -25M19 -27L26 -38',null,5.5)}
  else{const R=kind=='wide'?1.16:1,q=(kind=='half'?.62:1)*b;c.scale(1,Math.max(.08,q));const ep=new Path2D();ep.ellipse(0,0,20*R,25*R,0,0,TAU);
   c.fillStyle='#fff';c.fill(ep);c.save();c.clip(ep);const ix=lk[0]*8,iy=lk[1]*9,r=kind=='wide'?11:15.5;
   if(pw>.05){eyeIris(c,ix*.4,iy*.4,14+3*pw,T,e.rage||0)}
