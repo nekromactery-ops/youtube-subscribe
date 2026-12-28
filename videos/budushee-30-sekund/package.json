@@ -1,0 +1,15 @@
+{
+  "name": "budushee-30-sekund",
+  "version": "1.0.0",
+  "description": "Что, если бы ты видел будущее на 30 секунд?",
+  "main": "render.js",
+  "scripts": {
+    "test": "echo \"Error: no test specified\" && exit 1"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "dependencies": {
+    "@napi-rs/canvas": "^1.2.1"
+  }
+}

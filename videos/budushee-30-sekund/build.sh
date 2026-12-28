@@ -1,0 +1,9 @@
+#!/usr/bin/env bash
+# Полная сборка. Нужны node, ffmpeg, fluidsynth + FluidR3_GM.sf2 и python с qwen-tts, faster-whisper, soundfile, scipy, mido.
+# MODEL_RU: папка модели озвучки, WHISPER: папка faster-whisper-small (время каждого слова для губ и субтитров)
+set -euo pipefail; cd "$(dirname "$0")"; PY="${PYTHON:-python3}"; P="${PARTS:-4}"
+mkdir -p build/voice out; [ -d node_modules ] || npm i
+"$PY" voice/gen.py 1; "$PY" timeline.py --words; "$PY" audio.py; "$PY" srt.py; node thumbnail.js
+for ((k=0;k<P;k++)); do node render.js video $k $P & done; wait
+for ((k=0;k<P;k++)); do echo "file 'part_$k.mp4'"; done > build/list.txt
+ffmpeg -y -loglevel error -f concat -safe 0 -i build/list.txt -i build/mix.wav -c:v copy -c:a aac -b:a 192k -shortest -movflags +faststart out/budushee_30_sekund.mp4

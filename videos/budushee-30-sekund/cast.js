@@ -1,0 +1,31 @@
+// Герои и эмоции
+const CAST={
+ patrick:{skin:'#e2ab88',hair:'#2f2018',hi:'#6b4a33',iris:'#5a2f18',style:'patrick',body:'hoodie',col:'#24407c',pants:'#2b2d3a',shoe:'#f2f2f5'},
+ pboy:{skin:'#ecb996',hair:'#2f2018',hi:'#6b4a33',iris:'#5a2f18',style:'patrick',body:'tee',col:'#3b72c8',col2:'#ffd24d',pants:'#4b4f63',shoe:'#e8574c',len:.8,cheek:.9,jaw:.1,eyes:1.45,nose:.72,mouth:.8,brow:.8,kid:1,bl:.5},
+ mom:{skin:'#efbf9e',hair:'#4a2a1c',hi:'#8c5638',iris:'#5a3418',style:'bun',body:'apron',col:'#d85a6a',col2:'#fff0d8',pants:'#5b4a72',shoe:'#c8506a',len:.9,jaw:-.5,eyes:1.3,nose:.86,fem:1,lash:1,lip:'#c94f56',earring:'#ffd24d',mouth:.86},
+ gran:{skin:'#eebd9f',hair:'#cfcad6',hi:'#ffffff',iris:'#4a6a80',style:0,body:'dress',col:'#6d5aa8',col2:'#8e79cc',pants:'#6b5a52',shoe:'#5a4a44',len:.86,cheek:.9,jaw:.5,eyes:1.1,nose:1.12,fem:1,old:1,kerchief:'#d8433f',browc:'#b8b2c0',lip:'#b0605a',mouth:.8,bags:1},
+ doc:{skin:'#ecb795',hair:'#a9a5ae',hi:'#e8e6ee',iris:'#4a6a80',style:'bald',body:'coat',col:'#f4f8fb',col2:'#7ec4bb',pants:'#3f5f7a',shoe:'#e9e9ee',cheek:.7,jaw:.5,old:.8,must:1,glasses:'#4a3a30',nose:1.15,bags:1,hat:'med',eyes:1.08},
+ teach:{skin:'#e9bb9c',hair:'#8d8791',hi:'#d5d0da',iris:'#4d5b52',style:'bun',body:'jacket',col:'#5a2f4e',col2:'#f2e6d8',pants:'#3a2438',shoe:'#1d141d',len:1.02,jaw:-.2,old:.9,fem:1,lash:1,glasses:'#7a1f34',gs:1.1,lip:'#a82c44',nose:1.05,eyes:1.12,earring:'#fff',browc:'#5d5560',mouth:.82},
+ alina:{skin:'#f4c9ab',hair:'#8a3b1e',hi:'#e08a4a',iris:'#3f8a5c',style:'long',body:'sweater',col:'#f2b134',col2:'#fff3d0',pants:'#3f5a94',shoe:'#fff',len:.9,jaw:-.55,eyes:1.42,nose:.8,fem:1,lash:1,lip:'#d9545f',freck:1,mouth:.86,bl:.5},
+ tolik:{skin:'#eab08b',hair:'#c9964e',hi:'#f0cd86',iris:'#4a80a8',style:'short',body:'overalls',col:'#e8792f',col2:'#3c5a86',pants:'#3c5a86',shoe:'#6a4a30',hat:'beanie',hatc:'#2f8f6a',cheek:1.1,jaw:.9,stub:1,nose:1.25,eyes:1.15,wide:1.22},
+ sem:{skin:'#d99a78',hair:'#9a948c',hi:'#d8d2c8',iris:'#5a4a3a',style:'short',body:'overalls',col:'#7a8a94',col2:'#3c5a86',pants:'#3c5a86',shoe:'#5a4030',hat:'kepka',must:1,old:1,jaw:.5,cheek:.3,nose:1.25,bags:1,browc:'#8a847c',brow:1.4,stub:1,wide:1.05},
+ general:{skin:'#d9a383',hair:'#8b8890',hi:'#c8c5ce',iris:'#5a7a8a',style:'buzz',body:'suit',col:'#23252f',col2:'#a8192c',pants:'#1c1d26',shoe:'#0f0f14',jaw:1.2,cheek:.3,len:1.04,old:.7,scar:1,brow:1.35,nose:1.15,eyes:.92,wide:1.2,medals:1,browc:'#6b6870'},
+ agent:{skin:'#e0ae8e',hair:'#1c1a22',hi:'#4b4858',iris:'#222',style:'slick',body:'suit',col:'#1d1f29',col2:'#1d1d24',pants:'#191a22',shoe:'#0c0c10',jaw:.7,len:1,shades:1,wide:1.1,ear:1},
+ sci:{skin:'#f0c3a2',hair:'#e6e4ea',hi:'#ffffff',iris:'#4a80a8',style:'einstein',body:'coat',col:'#f6f8fb',col2:'#e4b23c',pants:'#6a5a4a',shoe:'#5a4a3a',old:.8,must:1,glasses:'#30323e',gs:1.25,eyes:1.35,nose:1.2,jaw:-.2,browc:'#d8d5de',brow:1.5},
+ coach:{skin:'#dc9f79',hair:'#3a2a20',hi:'#6a4c38',iris:'#4a3020',style:'short',body:'track',col:'#c92b3c',col2:'#ffffff',pants:'#c92b3c',shoe:'#f2f2f5',hat:'cap',hatc:'#c92b3c',hatt:'★',jaw:1,cheek:.5,stub:1,must:1,nose:1.15,wide:1.2,old:.35,bags:1},
+ vitya:{skin:'#f4c6a6',hair:'#c8562a',hi:'#f59a5a',iris:'#4a8a5a',style:'messy',body:'tee',col:'#e8574c',col2:'#ffffff',pants:'#4a5a7a',shoe:'#3a8ad0',len:.8,cheek:1,jaw:.2,eyes:1.4,nose:.75,freck:1,mouth:.85,kid:1,bl:.5},
+ katya:{skin:'#f7cfb2',hair:'#d9a441',hi:'#ffe08a',iris:'#4a80c0',style:'pig',body:'dress',col:'#ff7fa5',col2:'#ffd1e0',pants:'#f7cfb2',shoe:'#fff',len:.8,cheek:1,eyes:1.5,nose:.65,fem:1,lash:1,mouth:.75,kid:1,bl:.5},
+ dima:{skin:'#c98d66',hair:'#1f1614',hi:'#4a3630',iris:'#3a2010',style:'curly',body:'tee',col:'#58b368',col2:'#fff',pants:'#3a3a4c',shoe:'#e8b23c',len:.8,cheek:1.1,jaw:.4,eyes:1.4,nose:.85,mouth:.85,kid:1,bl:.4,wide:1.15},
+ kiosk:{skin:'#eebd9f',hair:'#b8622e',hi:'#f0a060',iris:'#4a6a80',style:'curly',body:'sweater',col:'#5aa07a',col2:'#e8f0d0',pants:'#444',shoe:'#333',len:.86,cheek:1.1,jaw:.7,old:.6,fem:1,lash:1,lip:'#d23c50',glasses:'#30608a',mouth:.8,wide:1.2,earring:'#ff5d7e'},
+ owner:{skin:'#dda27e',hair:'#241a18',hi:'#5a443c',iris:'#3a2416',style:'bald',body:'vest',col:'#8a3fb0',col2:'#ffd24d',pants:'#2a2438',shoe:'#1c1420',must:1,cheek:1.1,jaw:1,nose:1.2,wide:1.3,stub:1,eyes:1.15},
+ fan:{skin:'#eab998',hair:'#6a4428',hi:'#a87a50',iris:'#4a3020',style:'short',body:'tee',col:'#2f7fd0',col2:'#fff',pants:'#333',shoe:'#eee',stub:1},
+ striker:{skin:'#c98d66',hair:'#17120f',hi:'#44342c',iris:'#3a2010',style:'buzz',body:'kit',col:'#d8343f',col2:'#fff',num:'9',pants:'#fff',shoe:'#ffd24d',beard:1,jaw:.6}};
+CAST.pteen={...CAST.patrick,len:.93,cheek:.4,eyes:1.18,nose:.88,skin:'#e7b28f',body:'shirt',col:'#f1f4fa',col2:'#2d4f8a',brow:.9,teen:1};
+CAST.keeper={...CAST.patrick,body:'kit',col:'#2fbf71',col2:'#0f3b2a',num:'1',pants:'#14523a',shoe:'#ffd24d',gloves:'#ffb02e'};
+CAST.gown={...CAST.patrick,body:'gown',col:'#bfe0ea',col2:'#7fb4c6',pants:'#bfe0ea',shoe:'#e2ab88'};
+CAST.elf={...CAST.patrick};
+for(const k in CAST)CAST[k].id=k;
+const E={ok:{smile:.45,brow:[0,.1]},happy:{smile:.95,brow:[.05,.5],low:.4},joy:{eye:'happy',smile:1,brow:[.05,.7],open:.45},laugh:{eye:'happy',smile:1,brow:[.1,.8],open:.8},smirk:{smile:.75,brow:[-.15,.3],browS:.7,eye:'half',low:.3},meh:{eye:'half',smile:-.05,brow:[-.05,-.15]},
+ sad:{smile:-.65,brow:[.75,.25],slant:.5,look:[0,.55],wet:1},cry:{eye:'closed',smile:-.8,brow:[.9,.4],open:.25,tear:1},scared:{eye:'wide',smile:-.8,brow:[.75,1],sweat:1},shock:{eye:'wide',smile:-.1,brow:[.2,1.5],round:.6,open:.55},angry:{smile:-.7,brow:[-.95,-.4],slant:-.7,lid:.85},rage:{smile:-.5,brow:[-1.1,-.5],slant:-.9,open:.7,anger:1,redface:.8},
+ calm:{eye:'closed',smile:.55,brow:[.1,.2]},brave:{smile:.1,brow:[-.55,-.1],slant:-.35},warm:{smile:.7,brow:[.35,.35],low:.35},sly:{smile:.6,brow:[-.5,.1],browS:.6,eye:'half'},think:{smile:-.1,brow:[-.1,.5],browS:.8,look:[.5,-.7]},grit:{grit:1,brow:[-.8,-.1],slant:-.5,sweat:1},pain:{eye:'squeeze',grit:1,brow:[-.6,-.2]},dizzy:{eye:'dizzy',smile:-.3,open:.3,round:.3,brow:[.4,.4]},vision:{eye:'wide',glow:1,smile:-.1,brow:[.1,.9],open:.12},shy:{smile:.4,brow:[.6,.4],look:[.6,.5],blushx:1},wow:{eye:'wide',smile:.9,brow:[.15,1.3],open:.6}};
+module.exports={CAST,E};
