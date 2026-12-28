@@ -1,7 +1,10 @@
 // node render.js video <часть> <частей> | sheet <id,id…> <out> [кадров на действие] | time | frame <сек> <out>
 const {createCanvas}=require('./core');const fs=require('fs'),{spawn}=require('child_process'),{once}=require('events');
 const {frame}=require('./engine'),STAGE=require('./stage'),TL=JSON.parse(fs.readFileSync(__dirname+'/build/timeline.json'));
-const shots=TL.shots.map(t=>{const s=STAGE[t.id];if(!s)throw Error('нет режиссуры: '+t.id);const o={...s,id:t.id,t:t.t,d:t.d};o.beats=t.beats.map((b,j)=>({...b,p:(s.b||{})[j]||{}}));return o});
+// plan.json: длительности, под которые ставились сцены. Действия растягиваются под настоящую речь.
+const PLAN=JSON.parse(fs.readFileSync(__dirname+'/plan.json'));
+const warp=(A,B)=>x=>{if(x<=0)return x;for(let i=1;i<A.length;i++)if(x<A[i])return B[i-1]+(B[i]-B[i-1])*(x-A[i-1])/(A[i]-A[i-1]);return B[B.length-1]+x-A[A.length-1]};
+const shots=TL.shots.map(t=>{const s=STAGE[t.id];if(!s)throw Error('нет режиссуры: '+t.id);const o={...s,id:t.id,t:t.t,d:t.d};o.beats=t.beats.map((b,j)=>({...b,p:(s.b||{})[j]||{}}));const P=PLAN[t.id],a=[0],b=[0];o.pb=P.b;o.pd=P.d;P.b.forEach(([x,d],i)=>{a.push(x,x+d);b.push(t.beats[i].t,t.beats[i].t+t.beats[i].d)});o.R=warp(a,b);o.L=warp(b,a);return o});
 const FPS=TL.fps,total=Math.round(TL.dur*FPS);const cv=createCanvas(1920,1080),c=cv.getContext('2d');
 module.exports={shots,TL,cv,c,frame};
 if(require.main===module)(async()=>{const m=process.argv[2];

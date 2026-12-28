@@ -8,7 +8,7 @@ const ex=p=>{const o={};if(p.e)Object.assign(o,FACE,E[p.e]);if(p.g)Object.assign
 const mixv=(a,b,k)=>typeof b=='number'?(typeof a=='number'?lerp(a,b,k):b):Array.isArray(b)&&typeof b[0]=='number'?(Array.isArray(a)?b.map((v,i)=>lerp(a[i]??v,v,k)):b):b;
 const YB=985;
 function actor(sh,key,t){const base=sh.a[key];const kd=CAST[base.n||key];let cur={n:key,y:YB,s:.46,f:-1,lean:0,tilt:0,hop:0,sq:0,rot:0,...FACE,...G.hang,...ex({e:'ok',...base})};if(base.n)cur.n=base.n;let mv=0,sp=0;
- sh.beats.forEach((b,i)=>{let p=(b.p.a||{})[key];if(!p)return;for(const q0 of Array.isArray(p)?p:[p]){const a=b.t+(q0.at||0);if(t<a)continue;const q=ex(q0),d=q0.d??.26,u=clamp((t-a)/d);const go=q.x!=null&&Math.abs(q.x-cur.x)>40&&!q0.slide;const k=go||q0.lin?u:q0.back?pop(u,0,1):u*u*(3-2*u);if(go&&u<1){mv=Math.sign(q.x-cur.x);sp=Math.abs(q.x-cur.x)/d}
+ sh.beats.forEach((b,i)=>{let p=(b.p.a||{})[key];if(!p)return;for(const q0 of Array.isArray(p)?p:[p]){const a=sh.R(sh.pb[i][0]+(q0.at||0));if(t<a)continue;const q=ex(q0),d=q0.d??.26,u=clamp((t-a)/d);const go=q.x!=null&&Math.abs(q.x-cur.x)>40&&!q0.slide;const k=go||q0.lin?u:q0.back?pop(u,0,1):u*u*(3-2*u);if(go&&u<1){mv=Math.sign(q.x-cur.x);sp=Math.abs(q.x-cur.x)/d}
   const n={...cur};for(const w in q)if(!['at','d','slide','lin','back','e','g'].includes(w))n[w]=w=='f'?lerp(cur.f,q.f,clamp((t-a)/.14)):mixv(cur[w],q[w],k);if(q.g)n.g=q.g;cur=n}});
  if(mv){if(sp>560)cur.run=1;else cur.walk=1;if(!cur.keepf)cur.f=mv;cur.spd=sp}
  if(Math.abs(cur.f)<.3)cur.f=cur.f<0?-.3:.3;return cur}
@@ -17,9 +17,9 @@ const WHO={patrick:'p',keeper:'p',gown:'p',pteen:'pt',pboy:'boy',vitya:'kid',gen
 const VIS={'а':[1,0,1],'я':[.95,0,1],'о':[.8,.75,.9],'ё':[.8,.75,.9],'у':[.42,1,.8],'ю':[.42,1,.8],'э':[.7,0,1.05],'е':[.62,0,1.08],'и':[.4,0,1.14],'ы':[.45,0,1.1],'м':[.02,0,1],'б':[.02,0,1],'п':[.02,0,1],'ф':[.12,0,1],'в':[.12,0,1]};
 function visAt(b,t){const u=t-b.t;let w=b.words&&b.words.find(w=>u>=w.a-.02&&u<w.b+.02);if(!w)return null;const cs=w.w.toLowerCase().replace(/[^а-яё]/g,'');if(!cs)return null;const i=clamp(Math.floor((u-w.a)/Math.max(.04,w.b-w.a)*cs.length),0,cs.length-1);return VIS[cs[i]]||[.32,0,1.02]}
 function speak(sh,who,t){for(const b of sh.beats){if(b.who==who&&b.env&&t>=b.t&&t<b.t+b.d){const g=x=>{const v=b.env[Math.floor(x*24)]||0;return v};const u=t-b.t,e=clamp((g(u)*.6+g(u+.04)*.4)*1.25,0,1);let o=0,r=0,w=0,n=0;for(const dt of[-.045,0,.045]){const v=visAt(b,t+dt);if(v){o+=v[0];r+=v[1];w+=v[2];n++}}if(!n)return{e,o:e*.6,r:0,w:1};return{e,o:o/n*(.35+.85*e),r:r/n,w:w/n}}}return null}
-function scene(cv,c,sh,t,T){const q={t,T,D:sh.d,sh,n:i=>sh.beats[i]?t-sh.beats[i].t:-99,u:i=>sh.beats[i]?clamp((t-sh.beats[i].t)/sh.beats[i].d):0,bd:i=>sh.beats[i]?.d||0,end:t-sh.d,act:k=>actor(sh,k,t)};
+function scene(cv,c,sh,t,T){const pt=sh.L(t);const q={t:pt,T,D:sh.pd,sh,n:i=>sh.beats[i]?pt-sh.pb[i][0]:-99,u:i=>sh.beats[i]?clamp((t-sh.beats[i].t)/sh.beats[i].d):0,bd:i=>sh.pb[i]?.[1]||0,end:t-sh.d,act:k=>actor(sh,k,t)};
  if(sh.custom){sh.custom(c,q);if(sh.hud)sh.hud(c,q);return}
- let cam=[...(sh.cam||[960,540,1])];sh.beats.forEach(b=>{for(const m of(b.p.cams||(b.p.cam?[b.p]:[]))){const a=b.t+(m.camAt||0);if(t>=a){const k=m.cut?1:seg(t,a,a+(m.camd||.7));cam=cam.map((v,i)=>lerp(v,m.cam[i],k))}}});if(sh.camf)cam=sh.camf(q,cam);
+ let cam=[...(sh.cam||[960,540,1])];sh.beats.forEach((b,i)=>{for(const m of(b.p.cams||(b.p.cam?[b.p]:[]))){const a=sh.R(sh.pb[i][0]+(m.camAt||0));if(t>=a){const k=m.cut?1:seg(t,a,a+(m.camd||.7));cam=cam.map((v,i)=>lerp(v,m.cam[i],k))}}});if(sh.camf)cam=sh.camf(q,cam);
  cam[2]*=1+(sh.push??.045)*t/Math.max(3,sh.d);cam[0]+=Math.sin(T*.42)*11+(sh.pan||0)*(t/sh.d-.5);cam[1]+=Math.cos(T*.35)*5;
  let sx=0,sy=0;const a=(typeof sh.shake=='function'?sh.shake(q):sh.shake)||0;if(a){sx=Math.sin(T*47)*a;sy=Math.cos(T*59)*a*.8}
  c.save();c.translate(960+sx,540+sy);c.rotate(((typeof sh.roll=='function'?sh.roll(q):sh.roll)||0)+Math.sin(T*.5)*.0018);c.translate(-960,-540);

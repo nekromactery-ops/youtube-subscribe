@@ -42,7 +42,7 @@ def load(k,l):
     if not os.path.exists(p):return None
     a=sf.read(p)[0].astype(float);a=hp(squeeze(trim(a)),70)
     if l['who']=='pt':a=resample_poly(a,100,106)
-    if l['who']=='boy' and False:a=resample_poly(a,100,104)
+    if l['who']=='boy':a=resample_poly(a,100,116)
     a=level(a,VOL.get(l['who']+('_'+l['r'] if l['r'] else ''),1))
     if l['who']=='comm':
         b=sosfilt(butter(2,[260,4200],'band',fs=SR,output='sos'),a);d=int(.11*SR);y=np.zeros(len(a)+4*d);[y.__setitem__(slice(i*d,i*d+len(b)),y[i*d:i*d+len(b)]+b*g) for i,g in enumerate((1,.32,.16,.07))];a=y*1.15

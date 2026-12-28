@@ -224,13 +224,17 @@ if __name__=='__main__':
         if m=='none':continue
         b=segs[i+1][1] if i+1<len(segs) else TL['dur'];x=music(m,b-a);n=int((b-a+.5)*SR);x=np.pad(x[:n],((0,max(0,n-len(x))),(0,0)));t=np.arange(n)/SR;x=x*(np.clip(t/.03,0,1)*np.clip((b-a+.45-t)/(.5 if i+1<len(segs) else 1.6),0,1))[:,None];x=x/rms(x)*.085*VOLM.get(m,1);j=int(a*SR);x=x[:N-j];MU[j:j+len(x)]+=x
     F=np.zeros((N,2));ca={};cnt=0
+    PLAN=json.load(open('plan.json'))
+    def real(s,x):
+        p=PLAN[s['id']]['b'];A=[0]+[y for t,d in p for y in(t,t+d)];B=[0]+[y for b in s['beats'] for y in(b['t'],b['t']+b['d'])]
+        return x if x<=0 else float(np.interp(x,A,B)) if x<A[-1] else B[-1]+x-A[-1]
     for s in TL['shots']:
         for i,ev in stage[s['id']].items():
-            b=s['beats'][int(i)]
+            b=PLAN[s['id']]['b'][int(i)]
             for e in ev:
                 k=e[0]
                 if k not in ca:x=st2(np.asarray(fx(k),float));x[-300:]*=np.linspace(1,0,300)[:,None];ca[k]=x/np.abs(x).max()
-                add(F,ca[k],s['t']+b['t']+e[1],.33*(e[2] if len(e)>2 else 1)*LV.get(k,1));cnt+=1
+                add(F,ca[k],s['t']+real(s,b[0]+e[1]),.33*(e[2] if len(e)>2 else 1)*LV.get(k,1));cnt+=1
         # переходы
     st=json.loads(subprocess.check_output(['node','-e','const S=require("./stage"),o={};for(const k in S)o[k]=S[k].tr||0;console.log(JSON.stringify(o))']))
     ca['_w']=st2(fx('whoosh'));ca['_w']/=np.abs(ca['_w']).max();ca['_r']=st2(fx('rewind'));ca['_r']/=np.abs(ca['_r']).max()
