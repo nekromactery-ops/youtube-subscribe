@@ -4,7 +4,7 @@ import torch,sys,time,soundfile as sf,json,os,numpy as np
 torch.set_num_threads(4)
 from qwen_tts import Qwen3TTSModel
 OUT='build/voice';os.makedirs(OUT,exist_ok=True);J=json.load(open('voice/refs.json'))
-MAP={'n':'narr','n_soft':'narrsoft','p':'patrick','p_soft':'patricksoft','p_loud':'patrickloud','pt':'patrick','doc':'doc2','sem':'sem3','agent':'agent2','teach':'teacher2','alina_soft':'alinasoft','kiosk':'gran'}
+MAP={'n':'narr','n_soft':'narrsoft','p':'patrick','p_soft':'patricksoft','p_loud':'patrickloud','pt':'patrick','doc':'doc2','sem':'coach','agent':'agent2','teach':'teacher2','alina_soft':'alinasoft','kiosk':'gran'}
 m=Qwen3TTSModel.from_pretrained(os.environ['MODEL_RU'],device_map='cpu',dtype=torch.bfloat16); pr={}
 def prompt(v):
     if v not in pr: pr[v]=m.create_voice_clone_prompt(ref_audio=f'voice/refs/{v}.flac',ref_text=J[v][1])
