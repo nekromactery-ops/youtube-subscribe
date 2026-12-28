@@ -33,7 +33,7 @@ function scene(cv,c,sh,t,T){const pt=sh.L(t);const q={t:pt,T,D:sh.pd,sh,n:i=>sh.
    p.tilt+=Math.sin(T*1.1+sd*2)*.012;p.yaw=(o.yaw||0)+Math.sin(T*.7+sd)*1.6;p.look=[p.look[0]+(rnd(Math.floor(T*.7+sd))-.5)*.24,p.look[1]+(rnd(Math.floor(T*.7+sd)+50)-.5)*.14];
    const still=(a,b)=>Math.hypot(a[0]-b[0],a[1]-b[1])<6;if(still(p.la,DL)&&!p.li)delete p.la;if(still(p.ra,DR)&&!p.ri)delete p.ra;
    if(o.run)p.run=T*(o.rv||12.5)+sd;else delete p.run;if(o.walk&&!o.run)p.walk=T*(o.wv||8)+sd;else delete p.walk;if(p.run!=null||p.walk!=null){if(o.g=='hang'){delete p.la;delete p.ra}}
-   if(o.g=='wave'&&p.la)p.la=[p.la[0]+Math.sin(T*12)*46,p.la[1]];if((o.g=='up'||o.g=='kup'||o.g=='fists')&&p.la){p.la=[p.la[0]+Math.sin(T*10+sd)*24,p.la[1]+Math.sin(T*13+sd)*18];p.ra=[p.ra[0]+Math.sin(T*10+sd+1)*24,p.ra[1]+Math.cos(T*13+sd)*18]}
+   if(o.g=='wave'&&p.la)p.la=[p.la[0]+Math.sin(T*12)*46,p.la[1]];if((o.g=='up'||o.g=='kup'||o.g=='fists')&&p.la&&p.ra){p.la=[p.la[0]+Math.sin(T*10+sd)*24,p.la[1]+Math.sin(T*13+sd)*18];p.ra=[p.ra[0]+Math.sin(T*10+sd+1)*24,p.ra[1]+Math.cos(T*13+sd)*18]}
    if(o.jump){const j=Math.abs(Math.sin(T*(o.jv||6.5)+sd));p.hop=(p.hop||0)+j*o.jump;p.sq=(p.sq||0)+(j<.2?.06*(1-j*5):-.02)}if(o.shiver)p.x+=Math.sin(T*52)*o.shiver;if(o.laughing){p.sq=(p.sq||0)+Math.sin(T*17)*.018;p.hsq=Math.sin(T*17)*.03}if(o.live)Object.assign(p,o.live(q,p)||{});
    person(ac,o.n,p,T);fy=Math.max(fy,p.noLegs||p.nomir?0:o.y);}
   mid();const f=m.b*960+m.d*fy+m.f;fx.end(c,lk,Math.min(1.5,cam[2]),fy&&!sh.nomir?f:null)}

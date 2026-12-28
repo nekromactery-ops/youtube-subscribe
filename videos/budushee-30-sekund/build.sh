@@ -5,5 +5,6 @@ set -euo pipefail; cd "$(dirname "$0")"; PY="${PYTHON:-python3}"; P="${PARTS:-4}
 mkdir -p build/voice out; [ -d node_modules ] || npm i
 "$PY" voice/gen.py 1; "$PY" timeline.py --words; "$PY" audio.py; "$PY" srt.py; node thumbnail.js
 N=24; seq 0 $((N-1)) | xargs -P "$P" -I{} node render.js video {} $N
+if grep -L done build/prog_* | grep .; then echo 'эти части не дорисованы'; exit 1; fi
 for ((k=0;k<N;k++)); do echo "file 'part_$k.mp4'"; done > build/list.txt
 ffmpeg -y -loglevel error -f concat -safe 0 -i build/list.txt -i build/mix.wav -c:v copy -c:a aac -b:a 192k -shortest -movflags +faststart out/budushee_30_sekund.mp4
