@@ -1,8 +1,9 @@
 #!/usr/bin/env bash
-# Полная сборка. Нужны node, ffmpeg, fluidsynth + FluidR3_GM.sf2 и python с qwen-tts, faster-whisper, soundfile, scipy, mido.
+# Полная сборка. Нужны node, gcc (шейдеры), ffmpeg, fluidsynth + FluidR3_GM.sf2 и python с qwen-tts, faster-whisper, soundfile, scipy, mido.
 # MODEL_RU: папка модели озвучки, WHISPER: папка faster-whisper-small (время каждого слова для губ и субтитров)
 set -euo pipefail; cd "$(dirname "$0")"; PY="${PYTHON:-python3}"; P="${PARTS:-4}"
 mkdir -p build/voice out; [ -d node_modules ] || npm i
+bash shader/build.sh
 [ -n "${NOVOICE:-}" ] || "$PY" voice/gen.py 1; "$PY" timeline.py --words; "$PY" audio.py; "$PY" srt.py; node thumbnail.js
 N=24; rm -f build/prog_*; seq 0 $((N-1)) | xargs -P "$P" -I{} node render.js video {} $N
 if grep -L done build/prog_* | grep .; then echo 'эти части не дорисованы'; exit 1; fi

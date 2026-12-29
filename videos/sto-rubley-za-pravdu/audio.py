@@ -220,6 +220,15 @@ def fx(n):
     if n=='fine':
         b=Z(2.2);add(b,play([(i*.085,.12,56,k,108) for i,k in enumerate((72,69,66,63,60,57,54))]+[(.62,.8,57,42,118),(.62,.8,58,36,118)],'fine',tail=.6),0,1);add(b,fx('boom'),.6,.5);[add(b,fx('paper'),.05+i*.09,.3) for i in range(9)];return b
     if n=='paper':t=T(.28);return bp(nz(.28),1500,8000)*(.4+.6*np.abs(np.sin(2*np.pi*(9+14*t)*t)))*np.sin(np.pi*t/.28)
+    if n=='rustle':
+        # новая купюра шуршит о ткань кармана: много мелких щелчков бумаги + мягкий шорох
+        b=Z(.62);t=T(.6);add(b,bp(nz(.6),2200,9500)*(.25+.75*np.abs(np.sin(2*np.pi*(7+9*t)*t)))**1.5*np.sin(np.pi*np.minimum(t/.5,1))**.8*.55,0,1);add(b,lp(nz(.6),900)*np.sin(np.pi*t/.6)**2*.35,0,1)
+        for i in range(26):d=.006+.012*R.random();add(b,bp(nz(d),2500,11000)*np.exp(-T(d)*260),.02+R.random()*.5,.5+.9*R.random())
+        return b
+    if n=='peel':t=T(2.1);k=t/2.1;return bp(nz(2.1),1200,7500)*(.35+.65*(R.random(len(t))>.82))*np.sin(np.pi*k)**.5*(.6+.4*np.sin(2*np.pi*(18+30*k)*t))+sweep(500,1500,2.1)*.05*np.sin(np.pi*k)
+    if n=='splat':
+        t=T(.5);b=lp(nz(.5),1300)*np.exp(-t*17)*1.1+np.sin(2*np.pi*(80*t+5*(1-np.exp(-t*30))))*np.exp(-t*15)*.8+bp(nz(.5),700,3600)*np.exp(-t*26)*(.5+.5*np.sin(2*np.pi*37*t));return b
+    if n=='drip':t=T(.16);return sweep(520,1500,.16)*np.exp(-t*26)
     if n=='clocktick':t=T(.09);return bp(nz(.09),1800,5200)*np.exp(-t*110)+np.sin(2*np.pi*1450*t)*np.exp(-t*90)*.7
     if n=='applause':x=play([(0,2.6,126,60,120),(0,2.6,126,67,112),(0,2.6,126,55,104)],'appl2',tail=.8);t=np.arange(len(x))/SR;w=bp(R.standard_normal(len(x)),900,5200)*np.sin(np.pi*np.clip(t/3,0,1))**.6*.10;return x+w[:,None]
     if n=='strum':return play([(i*.022,1.6,25,k,100-i*3) for i,k in enumerate((48,55,60,64,67,72))],'strum',tail=1.2)
@@ -247,9 +256,9 @@ def fx(n):
         # Витька поёт: мелодия простая, часть нот нарочно мимо
         q=60/126;N_=[(0,1,76),(1,1,76),(2,1,79),(3,1,73),(4,1.5,74),(5.5,.5,71),(6,2,68),(8,1,72),(9,1,76),(10,1,82),(11,1,79),(12,3,77)];return play([(a*q,d*q*.95,53,k-12,112) for a,d,k in N_]+[(a*q,d*q*.95,85,k-12,44) for a,d,k in N_],'sing',tail=.8)
     raise KeyError(n)
-LV={'cash':.62,'softcash':.42,'fine':.95,'paper':.45,'clocktick':.5,'applause':.75,'strum':.7,'ring':.5,'click':.6,'bark':.5,'water':.3,'tinkle':.6,'sigh':.4,'seagull':.2,'jingle':.9,'duck':.5,'drumroll':.6,'cough':.45,'sing':.62,'door':1.2,'heartbeat':1.7,'boom':1.35,'thud':1.3,'pianocrash':1.55,'pianohit':1.3,'ding':.7,'sparkle':.6,'birds':.4,'street':.5,'wind':.55,'cricket':.35,'rain':.6,'crowd':.75,'cheer':.9,'kids':.45,'beep':.35,'tick':.7,'gas':.45,'whistle':.45,'babycry':.8,'phone':.45,'fallwhistle':.5,'alarm':.3,'alarmloud':.4,'laugh':.55,'camera':.6,'steps':.7,'breath':.45,'vision':.95,'bell':.35,'choir':.55,'lastnote':.7,'brake':.6,'rewind':.55}
+LV={'rustle':.62,'peel':.5,'splat':.95,'drip':.5,'cash':.62,'softcash':.42,'fine':.95,'paper':.45,'clocktick':.5,'applause':.75,'strum':.7,'ring':.5,'click':.6,'bark':.5,'water':.3,'tinkle':.6,'sigh':.4,'seagull':.2,'jingle':.9,'duck':.5,'drumroll':.6,'cough':.45,'sing':.62,'door':1.2,'heartbeat':1.7,'boom':1.35,'thud':1.3,'pianocrash':1.55,'pianohit':1.3,'ding':.7,'sparkle':.6,'birds':.4,'street':.5,'wind':.55,'cricket':.35,'rain':.6,'crowd':.75,'cheer':.9,'kids':.45,'beep':.35,'tick':.7,'gas':.45,'whistle':.45,'babycry':.8,'phone':.45,'fallwhistle':.5,'alarm':.3,'alarmloud':.4,'laugh':.55,'camera':.6,'steps':.7,'breath':.45,'vision':.95,'bell':.35,'choir':.55,'lastnote':.7,'brake':.6,'rewind':.55}
 if __name__=='__main__':
-    ST=json.loads(subprocess.check_output(['node','-e','const {shots,EV}=require("./render"),{ab}=require("./engine");const e=[];for(const s of shots)s.beats.forEach(b=>(b.p.sfx||[]).forEach(x=>e.push([x[0],s.t+ab(b,x[1]),x[2]??1])));for(const v of EV)if(v.id!="open3")e.push(v.v<0?["fine",v.T,1]:v.q?["softcash",v.T+v.q-.1,1]:["cash",v.T,1]);console.log(JSON.stringify({e,tr:shots.map(s=>[s.t,s.tr||0])}))']))
+    ST=json.loads(subprocess.check_output(['node','-e','const {shots,EV}=require("./render"),{ab}=require("./engine");const e=[];for(const s of shots)s.beats.forEach(b=>(b.p.sfx||[]).forEach(x=>e.push([x[0],s.t+ab(b,x[1]),x[2]??1])));for(const v of EV){const d=v.d||.95;if(v.none){e.push(["softcash",v.T+.5,.8]);continue}if(v.v<0)e.push(["fine",v.T,1]);else{if(!v.soft)e.push(["pop",v.T,.45],["cash",v.T+d-.12,.75]);else e.push(["softcash",v.T+d-.1,.8]);e.push(["rustle",v.T+d-.3,1])}};console.log(JSON.stringify({e,tr:shots.map(s=>[s.t,s.tr||0])}))']))
     segs=[[s['m'],s['t']] for s in TL['shots'] if s.get('m')];MU=np.zeros((N,2));rms=lambda x:np.sqrt(np.mean(x**2)+1e-12)
     VOLM={'chase':1.15,'epic':1.25,'title':1.7,'climax':1.6,'vision':.95,'sad':.95,'tender':.95,'party':1.05,'joy':1.15,'creepy':.9,'lab':.8,'hope':1.15,'tension':1.1}
     for i,(m,a) in enumerate(segs):

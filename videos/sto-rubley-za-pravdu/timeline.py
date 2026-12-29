@@ -98,7 +98,7 @@ for sid,mus,beats in script:
     D=round(c*FPS)/FPS;out.append(dict(id=sid,m=mus or None,t=round(t,4),d=D,beats=B));t+=D
 mix=np.zeros(int(t*SR)+SR)
 ir=np.random.default_rng(1).standard_normal(int(1.1*SR))*np.exp(-np.arange(int(1.1*SR))/SR*6);ir/=np.sqrt((ir**2).sum())
-WET={'open3':.08,'title':.12,'tv1':.10,'tv2':.08,'tv3':.10,'tv4':.12,'con1':.16,'con2':.16,'con3':.14,'con4':.16,'con5':.14,'con6':.1,'alone':.14}
+WET={'open3':.08,'title':.12,'pop1':.07,'pop2':.07,'ali1':.07,'ali2':.09,'bab2':.05,'bab5':.05,'tab1':.09,'tab2':.09,'tab3':.09,'tab4':.12,'sch1':.07,'sch2':.09,'con1':.16,'con2':.16,'con3':.14,'con4':.16,'con5':.14,'con6':.1,'alone':.14}
 for p,a,who,sid in parts:
     w=WET.get(sid,.035)
     a=np.concatenate([a,np.zeros(int(.9*SR))]);y=a+w*fftconvolve(a,ir)[:len(a)];i=int(p*SR);y=y[:len(mix)-i];mix[i:i+len(y)]+=y
