@@ -58,8 +58,14 @@ def words(k,a,text):
         if '--words' not in sys.argv:return None
         if wm is None:
             from faster_whisper import WhisperModel;wm=WhisperModel(os.environ['WHISPER'],device='cpu',compute_type='int8',cpu_threads=4)
-        sg,_=wm.transcribe(resample_poly(a,2,3).astype(np.float32),language='ru',word_timestamps=True,initial_prompt=text,beam_size=3,condition_on_previous_text=False)
-        W[k]={'key':key,'w':[[w.word.strip(),float(w.start),float(w.end)] for s in sg for w in s.words]};json.dump(W,open(cache,'w'),ensure_ascii=False)
+        best=None
+        # с подсказкой точнее, но иногда распознаётся ерунда: тогда ещё раз без подсказки
+        for pr in(text,None):
+            sg,_=wm.transcribe(resample_poly(a,2,3).astype(np.float32),language='ru',word_timestamps=True,initial_prompt=pr,beam_size=3,condition_on_previous_text=False)
+            w=[[w.word.strip(),float(w.start),float(w.end)] for s in sg for w in s.words];q=difflib.SequenceMatcher(None,''.join(map(norm,text.split())),''.join(norm(x[0]) for x in w)).ratio()
+            if best is None or q>best[0]:best=(q,w)
+            if best[0]>.9:break
+        W[k]={'key':key,'w':best[1]};json.dump(W,open(cache,'w'),ensure_ascii=False)
     hw=[w for w in W[k]['w'] if norm(w[0])];ow=text.split(' ');on=[norm(w) for w in ow];D=len(a)/SR
     T=[None]*len(ow)
     for t,i,j,n in ((*('m',),*b) for b in difflib.SequenceMatcher(None,on,[norm(h[0]) for h in hw],autojunk=False).get_matching_blocks()):
