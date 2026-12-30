@@ -18,7 +18,7 @@
 | `engine.js`, `render.js` | сборка кадра, деньги и счётчик, субтитры, рендер |
 | `voice/` | реплики с ударениями, образцы голосов, озвучка |
 | `timeline.py`, `audio.py`, `srt.py` | тайминги, музыка и эффекты, файл субтитров |
-| `thumbnail.js` | обложка |
+| `thumbnail.js` | обложка; `EYE=open node thumbnail.js out/thumbnail_2.png` рисует второй вариант взгляда |
 
 ## Сборка
 
