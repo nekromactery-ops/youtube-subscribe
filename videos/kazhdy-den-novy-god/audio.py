@@ -331,6 +331,11 @@ if __name__=='__main__':
     v,_=sf.read('build/voice.wav');v=resample_poly(v,147,80)[:N];v=np.pad(v,(0,N-len(v)));v=hp(v,75);v=v+.20*hp(v,3500)
     e=np.convolve(np.abs(v)[::441],np.hanning(45)/22.5,'same');g=np.clip(e/.022,0,1);dk=np.interp(np.arange(N),np.arange(len(e))*441,g);dm=(1-.60*dk)[:,None];df=(1-.28*dk)[:,None]
     ir=np.stack([lp(nz(1.0)*np.exp(-T(1.0)*6.5),4200) for _ in(0,1)],1);ir/=np.sqrt((ir**2).sum(0));wf=np.stack([fftconvolve(F[:,i],ir[:,i])[:N] for i in(0,1)],1)
+    # разборчивость: пока звучит реплика, музыка тише голоса хотя бы на 9 дБ, эффекты на 7 дБ
+    from scipy.ndimage import maximum_filter1d,gaussian_filter1d
+    H=441;ev=lambda x:gaussian_filter1d(np.sqrt((x[:len(x)//H*H].reshape(-1,H)**2).mean(1)),15);V=maximum_filter1d(ev(v),45);sp=np.clip(V/.02,0,1)
+    lim=lambda x,d,lo:np.interp(np.arange(N),np.arange(len(V))*H,gaussian_filter1d(1-sp*(1-np.clip(V*10**(-d/20)/(ev(x)+1e-6),lo,1)),9))[:,None]
+    dm=dm*lim((MU*dm*.95).mean(1),9,.3);df=df*lim((F*df).mean(1),7,.32)
     o=v[:,None]*1.0+MU*dm*.95+(F+wf*.18)*df;o=np.tanh(o*1.05)/1.05
     sf.write('build/mix_raw.wav',o,SR);sf.write('build/stem_music.wav',MU*dm*.95,SR);sf.write('build/stem_fx.wav',F*df,SR)
     db=lambda x:round(20*np.log10(rms(x)),1);sp=dk>.6;print('эффектов',cnt,'музыкальных кусков',len(segs));print('голос',db(v[sp]),'дБ; музыка под голосом',db((MU*dm*.95)[sp]),'; музыка без голоса',db((MU*dm*.95)[~sp]),'; эффекты',db(F[np.abs(F).sum(1)>.01]))

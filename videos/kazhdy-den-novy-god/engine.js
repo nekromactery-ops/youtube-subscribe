@@ -2,7 +2,7 @@
 const K=require('./core');const {clamp,lerp,seg,lin,pop,eout,rnd,TAU,PI,el,rr,line,poly,at,text,soft,al,grad,rad,fs}=K;
 const Z=require('./sets'),{person,cat}=require('./toon'),{CAST,E,G}=require('./cast'),SC=require('./script'),PR=require('./props'),N=require('./ny');const LT=require('./light');const O='#120d14';
 const FACE={eye:'open',smile:.4,brow:[0,0],browS:0,look:[0,0],open:0,round:0,mw:1,wet:0,tear:0,sweat:0,anger:0,redface:0,grit:0,wavy:0,star:0,pale:0,gloom:0,blushx:0,eyeL:0,eyeR:0};
-const YB=985,SZ=1.2;const ab=(b,f)=>f<=1?b.t+f*b.d:b.t+b.d+f-1;
+const YB=985,SZ=1.2;const ab=(b,f)=>f<0?b.t+f:f<=1?b.t+f*b.d:b.t+b.d+f-1;
 const ex=p=>{const o={};if(p.e)Object.assign(o,FACE,E[p.e]);if(p.g)Object.assign(o,{li:null,ri:null,el:null},G[p.g]);return Object.assign(o,p)};
 const num=v=>typeof v=='number',arr=v=>Array.isArray(v)&&num(v[0]);const mixv=(a,b,k)=>num(b)?(num(a)?lerp(a,b,k):b):arr(b)?(arr(a)?b.map((v,i)=>lerp(a[i]??v,v,k)):b):b;
 const rest=(sd)=>[sd*74,-162];
