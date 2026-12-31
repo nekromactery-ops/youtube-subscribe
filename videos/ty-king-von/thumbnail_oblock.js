@@ -1,7 +1,8 @@
 // Обложка 1280x720 «Рэпер-убийца»: Вон крупно, красные глаза, цепь O BLOCK, за спиной друзья и кирпичные дома двора
-// Q=1 (по умолчанию) — со знаком вопроса, Q=0 — без него: node thumbnail_oblock.js out/файл.png
+// W=2 (по умолчанию) — «Убивал за свой район» и стрелка, W=1 — «Рэпер убийца»
+// Q=1 (по умолчанию) — со знаком вопроса, Q=0 — без него: W=2 Q=1 node thumbnail_oblock.js out/файл.png
 const K=require('./core');const {createCanvas,PI,TAU,el,rr,at,text,soft,fs,poly,line,rnd,lerp,al,dk,lt,grad}=K;const {ImageData}=require('@napi-rs/canvas');const SETS=require('./sets'),LT=require('./light'),FX=require('./build/fx.node'),{person}=require('./toon'),{CAST,E,G}=require('./cast'),{FACE}=require('./engine');const O='#120d14';
-const ask=process.env.Q!=='0';
+const ask=process.env.Q!=='0',W2=process.env.W!=='1';
 const cv={b:createCanvas(1920,1080),f:createCanvas(1920,1080),o:createCanvas(1920,1080),l:createCanvas(480,270)},b=cv.b.getContext('2d'),c=cv.f.getContext('2d'),w=cv.o.getContext('2d'),l=cv.l.getContext('2d');const T=2.2,q={T:.4,t:0,sh:{},n:()=>1};
 // ---------- двор: небо и дома из ролика, поверх крупная кирпичная кладка ----------
 SETS.draw(b,'yarde',[960,330,1.28],q);
@@ -63,7 +64,14 @@ person(c,CAST.vont,{...FACE,...E.angry,...G.hang,la:[112,-172],ra:[-112,-172],x:
 for(const[x,y,z,a]of[[510,800,42,.1],[668,872,26,.4],[424,946,32,.15],[462,694,26,.3],[700,690,22,.1],[738,986,30,.1]]){w.save();w.globalCompositeOperation='source-over';soft(w,x,y,z*.9,z*.9,'#e6f2ff',.55);w.restore();star(w,x,y,z,a)}
 // ---------- надпись ----------
 const word=(s,x,y,z,col,sx,r)=>{w.save();w.translate(x,y);w.rotate(r);w.transform(1,0,-.1,1,0,0);w.scale(sx,1);const o={f:'Rubik',w:'900'};text(w,s,7,16,z,O,{...o,sw:z*.28,st:O});text(w,s,0,0,z,col,{...o,sw:z*.24,st:O});text(w,s,0,0,z,col,o);w.restore()};
-word('РЭПЕР',1376,ask?772:760,190,'#ffffff',.94,-.02);word(ask?'УБИЙЦА?':'УБИЙЦА',1376,ask?966:972,ask?196:208,'#ff2b1e',.94,-.02);
+if(!W2){word('РЭПЕР',1376,ask?772:760,190,'#ffffff',.94,-.02);word(ask?'УБИЙЦА?':'УБИЙЦА',1376,ask?966:972,ask?196:208,'#ff2b1e',.94,-.02);}
+else{word('УБИВАЛ',1366,790,218,'#ff2b1e',.94,-.02);word(ask?'ЗА СВОЙ РАЙОН?':'ЗА СВОЙ РАЙОН',1366,956,ask?112:120,'#ffffff',.94,-.02);
+ // красная стрелка на Вона: белая кайма, тёмный контур, блик
+ const P0=[40,64],P1=[190,6],P2=[318,150],bz=u=>{const a=1-u;return[a*a*P0[0]+2*a*u*P1[0]+u*u*P2[0],a*a*P0[1]+2*a*u*P1[1]+u*u*P2[1]]},A=Math.atan2(P2[1]-P1[1],P2[0]-P1[0]),nx=-Math.sin(A),ny=Math.cos(A),dx=Math.cos(A),dy=Math.sin(A);
+ const up=[],dn=[],m=26,e=.80;for(let k=0;k<=m;k++){const u=k/m*e,p=bz(u),n=bz(u+.01),t=Math.atan2(n[1]-p[1],n[0]-p[0]),h=lerp(15,29,k/m);up.push([p[0]-Math.sin(t)*h,p[1]+Math.cos(t)*h]);dn.push([p[0]+Math.sin(t)*h,p[1]-Math.cos(t)*h])}
+ const b0=bz(e),tip=[P2[0]+dx*26,P2[1]+dy*26],H=70,arr=[...dn,[b0[0]-nx*H,b0[1]-ny*H],tip,[b0[0]+nx*H,b0[1]+ny*H],...up.reverse()];
+ const pth=new K.Path2D('M'+arr.map(q=>q.join(' ')).join('L')+'Z');w.save();w.lineJoin='round';w.save();w.translate(6,12);w.strokeStyle='rgba(10,4,10,.55)';w.lineWidth=40;w.stroke(pth);w.restore();
+ for(const[col,lw]of[[O,40],['#ffffff',24],[O,8]]){w.strokeStyle=col;w.lineWidth=lw;w.stroke(pth)}w.fillStyle='#ff1f14';w.fill(pth);w.clip(pth);w.beginPath();for(let k=0;k<=m;k++){const q=bz(k/m*.82);w[k?'lineTo':'moveTo'](q[0]+3,q[1]-9)}w.strokeStyle='rgba(255,170,150,.75)';w.lineWidth=8;w.lineCap='round';w.stroke();w.restore()}
 const tag=(s,x,y,a)=>at(w,x,y,a,1,()=>{const z=44;w.font=`900 ${z}px Rubik`;const W=w.measureText(s).width+36;rr(w,-W/2,-33,W,62,9,'#ffd21f',7,O);text(w,s,0,16,z,O,{f:'Rubik',w:'900'})});
 tag('LIL DURK',1118,142,-.03);tag('CHIEF KEEF',1440,100,.02);tag('BOOKA 600',1762,178,-.02);
 // ---------- свет и шейдеры ----------
@@ -71,4 +79,4 @@ l.fillStyle='#000';l.fillRect(0,0,480,270);const L={...LT.get('yarde'),d:[.35,-.
 l.save();l.scale(.25,.25);LT.paint(l,L,q,(g,d)=>SETS.xf(g,[960,540,1],d));l.restore();
 const out=Buffer.alloc(1920*1080*4);FX.frame(cv.b.data(),cv.f.data(),cv.o.data(),cv.l.data(),LT.params(L,{dof:1.6}),out,0);
 const t=createCanvas(1920,1080);t.getContext('2d').putImageData(new ImageData(new Uint8ClampedArray(out.buffer,out.byteOffset,out.length),1920,1080),0,0);
-const o=createCanvas(1280,720);o.getContext('2d').drawImage(t,0,0,1280,720);require('fs').writeFileSync(process.argv[2]||'out/thumbnail_oblock.png',o.toBuffer('image/png'));
+const o=createCanvas(1280,720);o.getContext('2d').drawImage(t,0,0,1280,720);require('fs').writeFileSync(process.argv[2]||'out/thumbnail_raion.png',o.toBuffer('image/png'));
