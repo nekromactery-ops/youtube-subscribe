@@ -32,14 +32,23 @@ const gem=(g,x,y,r,k=0)=>{el(g,x,y,r,r,['#dcebfb','#eef6ff','#c6dcf4'][Math.floo
 const Z=8,letter=(g,ch,x,y,r,size)=>{const N=size*1.5*Z,k=createCanvas(N,N),h=k.getContext('2d'),f={f:'Rubik',w:'800'};h.scale(Z,Z);h.fillStyle='#86a0c6';h.fillRect(0,0,N,N);const R=2.35;let n=ch.charCodeAt(0);for(let yy=0,q=0;yy<size*1.5;yy+=R*1.74,q++)for(let xx=q%2?R:0;xx<size*1.5;xx+=R*2)gem(h,xx,yy,R*.98,n++*1.7);
  h.globalCompositeOperation='destination-in';text(h,ch,size*.75,size*1.05,size,'#000',f);
  at(g,x,y,r,1,()=>{text(g,ch,0,0,size,O,{...f,sw:11,st:O});text(g,ch,0,0,size,'#f6fbff',{...f,sw:3,st:'#f6fbff'});g.drawImage(k,-size*.75,-size*1.05,size*1.5,size*1.5)})};
-const chain=(c,sh)=>{const y=sh+117,n=15,pt=u=>{const a=1-u;return[a*a*a*-52+3*a*a*u*-62+3*a*u*u*62+u*u*u*52,a*a*a*(sh-10)+3*a*a*u*(sh+76)+3*a*u*u*(sh+76)+u*u*u*(sh-10)]};
- for(let i=0;i<=n;i++){const p=pt(i/n);el(c,p[0],p[1],10.8,10.8,O)}for(let i=0;i<=n;i++){const p=pt(i/n);el(c,p[0],p[1],8.2,8.2,O);gem(c,p[0],p[1],6.9,i)}
- // большая O висит на цепи, под ней BLOCK лёгкой дугой, ряды скреплены камнями
- const row=(W,z,y0,k)=>{c.font=`800 ${z}px Rubik`;const ww=[...W].map(q=>c.measureText(q).width+5.4),all=ww.reduce((a,b)=>a+b,0);let x=-all/2;return[...W].map((q,i)=>{const m=x+ww[i]/2;x+=ww[i];return[q,m,y0-m*m*k,-m*k*1.6,z]})};
- const ring=(x,yy,r)=>{el(c,x,yy,r+3.4,r+3.4,O);gem(c,x,yy,r,x+9)};
- const top=row('O',49,sh+103,0),bot=row('BLOCK',43,sh+146,.0011);ring(0,sh+61,6);
- for(const q of[...bot,...top])text(c,q[0],q[1],q[2],q[4],O,{f:'Rubik',w:'900',sw:16,st:O});
- for(const x of[-9,9])ring(x,sh+109,4.4);for(const q of[...bot,...top])letter(c,...q)};
+// высокая гранёная O (срезанные углы, крупные камни по центру, мелкие по краям), крепление-корона, под ней BLOCK
+const oct=(w,h,k)=>[[-w+k,-h],[w-k,-h],[w,-h+k*1.25],[w,h-k*1.25],[w-k,h],[-w+k,h],[-w,h-k*1.25],[-w,-h+k*1.25]],pts=a=>'M'+a.map(p=>p.map(v=>v.toFixed(2)).join(' ')).join('L')+'Z';
+const along=(a,step,f)=>{const n=a.length,len=a.map((p,i)=>Math.hypot(a[(i+1)%n][0]-p[0],a[(i+1)%n][1]-p[1])),all=len.reduce((x,y)=>x+y,0),m=Math.round(all/step);for(let i=0;i<m;i++){let d=i/m*all,e=0;while(d>len[e]){d-=len[e];e++}const A=a[e],B=a[(e+1)%n],u=d/len[e];f(lerp(A[0],B[0],u),lerp(A[1],B[1],u),i)}};
+const bigO=(c,x,y)=>at(c,x,y,0,1,()=>{const A=oct(31,36,16.5),B=oct(10.5,16.5,6.5),d=pts(A)+pts([...B].reverse());
+ for(const[dx,dy,col,w]of[[4,2.4,O,9],[0,0,O,9],[4,2.4,'#7f98bd',2],[2,1.2,'#93abcd',2]]){c.save();c.translate(dx,dy);const q=new K.Path2D(d);c.lineJoin='round';c.strokeStyle=col;c.lineWidth=w;c.stroke(q);c.fillStyle=col;c.fill(q,'evenodd');c.restore()}
+ const q=new K.Path2D(d);c.fillStyle='#dfeaf8';c.fill(q,'evenodd');c.strokeStyle='#f8fcff';c.lineWidth=2.6;c.stroke(q);
+ along(oct(28,33,15),4.5,(a,b,n)=>gem(c,a,b,2.15,n));along(oct(13.4,19.4,8),4.5,(a,b,n)=>gem(c,a,b,2.15,n+7));
+ along(oct(20.7,26.2,11.4),9.6,(a,b,n)=>{el(c,a,b,5,5,'#6f8ab2');gem(c,a,b,4.5,n+3)})});
+const chain=(c,sh)=>{const n=12,pt=u=>{const a=1-u;return[a*a*a*-60+3*a*a*u*-56+3*a*u*u*56+u*u*u*60,a*a*a*(sh-16)+3*a*a*u*(sh+80)+3*a*u*u*(sh+80)+u*u*u*(sh-16)]};
+ // крупные плоские звенья внахлёст, каждое в камнях
+ for(let i=0;i<=n;i++){const p=pt(i/n),b=pt(i/n+.01),a0=pt(i/n-.01),a=Math.atan2(b[1]-a0[1],b[0]-a0[0]);at(c,p[0],p[1],a+.5,1,()=>{el(c,0,0,10.4,7,'#dbe8f7',3.4,O);el(c,0,0,9.4,6,null,1.6,'#ffffff');gem(c,0,0,3.5,i);gem(c,-6,0,2.1,i+4);gem(c,6,0,2.1,i+8)})}
+ const y=sh+102;
+ bigO(c,0,y);
+ // крепление
+ at(c,0,sh+61,0,.82,()=>{const d='M-11 7L-14 -9L-6 -2L0 -13L6 -2L14 -9L11 7Z';fs(c,d,'#eef5ff',9);fs(c,d,'#eef5ff');for(const[a,b]of[[-7.4,3.4],[0,3.4],[7.4,3.4],[0,-4.6]])gem(c,a,b,2.7,a+9)});
+ const z=31,W='BLOCK';c.font=`800 ${z}px Rubik`;const ww=[...W].map(q=>c.measureText(q).width+4.4),all=ww.reduce((a,b)=>a+b,0);let x=-all/2;const L=[...W].map((q,i)=>{const m=x+ww[i]/2;x+=ww[i];return[q,m,sh+164-m*m*.0016,-m*.0026,z]});
+ for(const q of L)text(c,q[0],q[1],q[2],z,O,{f:'Rubik',w:'800',sw:13,st:O});for(const q of L)letter(c,...q)};
 // ---------- Вон ----------
 CAST.vont={...CAST.von,chain:0,logo:' ',col:'#23262f',col2:'#e8dcc0',sleeve:'#b02a2a',trim:'#e8dcc0',iris:'#ff1c10',eye:1.16,brow:1.5};CAST.vont.id='vont';
 // глаза: злой прищур, красная радужка, свечение вокруг
@@ -51,7 +60,7 @@ const glow=(c)=>{for(const m of[-1,1]){const x=15+m*36,y=11,ly=t=>-13-m*t*9+Math
 soft(c,580,420,540,540,'#ff2a18',.34);
 person(c,CAST.vont,{...FACE,...E.angry,...G.hang,la:[112,-172],ra:[-112,-172],x:580,y:1652,s:2.8,f:1,seed:2,noShadow:1,look:[0,0],brow:[-1.05,-.25],smile:-.75,open:0,held:chain,headtop:glow},T);
 // искры поверх шейдеров, чтобы камни светились белым
-for(const[x,y,z,a]of[[532,770,40,.1],[634,836,24,.4],[392,884,36,.15],[478,690,26,.3],[684,694,22,.1],[766,950,34,.1],[566,966,24,.4]]){w.save();w.globalCompositeOperation='source-over';soft(w,x,y,z*.9,z*.9,'#e6f2ff',.55);w.restore();star(w,x,y,z,a)}
+for(const[x,y,z,a]of[[510,800,42,.1],[668,872,26,.4],[424,946,32,.15],[462,694,26,.3],[700,690,22,.1],[738,986,30,.1]]){w.save();w.globalCompositeOperation='source-over';soft(w,x,y,z*.9,z*.9,'#e6f2ff',.55);w.restore();star(w,x,y,z,a)}
 // ---------- надпись ----------
 const word=(s,x,y,z,col,sx,r)=>{w.save();w.translate(x,y);w.rotate(r);w.transform(1,0,-.1,1,0,0);w.scale(sx,1);const o={f:'Rubik',w:'900'};text(w,s,7,16,z,O,{...o,sw:z*.28,st:O});text(w,s,0,0,z,col,{...o,sw:z*.24,st:O});text(w,s,0,0,z,col,o);w.restore()};
 word('РЭПЕР',1376,ask?772:760,190,'#ffffff',.94,-.02);word(ask?'УБИЙЦА?':'УБИЙЦА',1376,ask?966:972,ask?196:208,'#ff2b1e',.94,-.02);
