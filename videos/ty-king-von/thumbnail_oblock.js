@@ -1,0 +1,55 @@
+// Обложка 1280x720 «Рэпер-убийца»: Вон крупно, красные глаза, цепь O BLOCK, за спиной друзья и кирпичные дома двора
+// Q=1 (по умолчанию) — со знаком вопроса, Q=0 — без него: node thumbnail_oblock.js out/файл.png
+const K=require('./core');const {createCanvas,PI,TAU,el,rr,at,text,soft,fs,poly,line,rnd,lerp,al,dk,lt,grad}=K;const {ImageData}=require('@napi-rs/canvas');const SETS=require('./sets'),LT=require('./light'),FX=require('./build/fx.node'),{person}=require('./toon'),{CAST,E,G}=require('./cast'),{FACE}=require('./engine');const O='#120d14';
+const ask=process.env.Q!=='0';
+const cv={b:createCanvas(1920,1080),f:createCanvas(1920,1080),o:createCanvas(1920,1080),l:createCanvas(480,270)},b=cv.b.getContext('2d'),c=cv.f.getContext('2d'),w=cv.o.getContext('2d'),l=cv.l.getContext('2d');const T=2.2,q={T:.4,t:0,sh:{},n:()=>1};
+// ---------- двор: небо и дома из ролика, поверх крупная кирпичная кладка ----------
+SETS.draw(b,'yarde',[960,330,1.28],q);
+b.fillStyle=grad(b,0,0,0,1080,'rgba(120,10,20,.42)','rgba(40,4,20,.62)');b.fillRect(0,0,1920,1080);
+function wall(x0,x1,seed,top=-20){const g=b,W=x1-x0;g.save();g.beginPath();g.rect(x0,top,W,1120);g.clip();g.fillStyle='#54191a';g.fillRect(x0,-20,W,1120);
+ const h=30,bw=74;for(let r=0;r<38;r++)for(let i=-1;i<W/bw+1;i++){const k=rnd(seed+r*31+i*7),x=x0+i*bw+(r%2?bw/2:0),y=-20+r*h;rr(g,x+2,y+2,bw-5,h-5,3,[ '#a8462f','#b8533a','#963c2a','#c0623f','#8a3426'][Math.floor(k*5)],0,O);line(g,[[x+7,y+7],[x+bw-12,y+7]],3,'rgba(255,190,140,.22)');if(k>.86)rr(g,x+12,y+11,22,8,2,'rgba(40,8,12,.3)',0,O)}
+ g.restore();line(g,[[x0,top],[x0,1100]],9,O);line(g,[[x1,top],[x1,1100]],9,O)}
+function win(x,y,s,lit){at(b,x,y,0,s,()=>{const g=b;rr(g,-70,-92,140,178,4,'#e0c8a8',7,O);rr(g,-56,-78,112,150,2,lit?'#ffd070':'#2a2c4c',5,O);if(lit)soft(g,0,0,90,110,'#fff0b0',.6);else poly(g,[[-50,20],[-10,-74],[14,-74],[-34,66]],'rgba(160,180,255,.22)');line(g,[[0,-78],[0,72]],6,O);line(g,[[-56,-4],[56,-4]],7,O);rr(g,-82,82,164,20,3,'#c8a888',6,O)})}
+wall(470,1500,5,176);for(const[x,k]of[[620,1],[830,0],[1040,1],[1250,0],[1430,1]])for(const y of[330,560])win(x,y,.8,(k+(y>400))%2);rr(b,446,140,1078,44,0,'#d8b890',8,O);b.fillStyle='rgba(50,4,30,.12)';b.fillRect(474,184,1022,900);
+wall(-20,470,3);wall(1500,1940,9);for(const[x,y,s,k]of[[120,170,1,1],[340,170,1,0],[120,470,1,0],[340,470,1,1],[1610,150,1,1],[1830,150,1,0],[1610,450,1,0],[1830,450,1,1]])win(x,y,s,k);
+rr(b,-20,-30,496,58,0,'#d8b890',8,O);rr(b,1494,-30,450,58,0,'#d8b890',8,O);
+b.fillStyle=grad(b,0,0,0,1080,'rgba(60,0,30,.08)','rgba(20,0,16,.5)');b.fillRect(0,0,1920,1080);
+// ---------- друзья ----------
+CAST.keef={...CAST.durk,skin:'#6a4230',hair:'#1c1418',hi:'#8a6a4a',style:'dreads',dl:1.45,tip:'#c89a4a',tl:.6,body:'hoodie',col:'#2f7a78',goat:.75,chain:1};
+CAST.durkt={...CAST.durk,chain:1};CAST.bookat={...CAST.booka,chain:1};for(const k of['keef','durkt','bookat'])CAST[k].id=k;
+const pal=(id,x,y,s,e,o={})=>person(c,CAST[id],{...FACE,...E[e],...G.hang,x,y,s,f:1,seed:3,noShadow:1,look:[0,0],...o},T);
+const shades=(c)=>{for(const s of[-1,1]){rr(c,15+s*35-31,-14,62,42,13,'#17141c',5,O);poly(c,[[15+s*35-20,18],[15+s*35-4,-8],[15+s*35+7,-8],[15+s*35-9,18]],'rgba(255,120,110,.5)')}line(c,[[10,-2],[20,-2]],8,O)};
+pal('f3',150,1290,1.86,'hard',{seed:5});
+pal('bookat',1772,1290,1.86,'hard',{f:-1,seed:6});
+pal('durkt',1130,1250,1.86,'hard',{f:-1});
+pal('keef',1456,1262,1.86,'hard',{f:-1,seed:4,headtop:shades});
+c.save();c.globalCompositeOperation='source-atop';c.fillStyle=grad(c,0,200,0,1080,'rgba(70,0,24,.20)','rgba(24,0,16,.60)');c.fillRect(0,0,1920,1080);c.restore();
+// ---------- цепь: своя подвеска, кирпичная башня в золоте и камнях ----------
+const chain=(c,sh)=>{const y=sh+112,n=26,pt=u=>{const a=1-u,x=a*a*a*-44+3*a*a*u*-60+3*a*u*u*60+u*u*u*44,yy=a*a*a*(sh-8)+3*a*a*u*(sh+66)+3*a*u*u*(sh+66)+u*u*u*(sh-8);return[x,yy]};
+ for(let i=0;i<=n;i++){const p=pt(i/n);el(c,p[0],p[1],7.4,7.4,O)}for(let i=0;i<=n;i++){const p=pt(i/n);el(c,p[0],p[1],5.6,5.6,i%2?'#ffd75a':'#e8a82c');el(c,p[0]-1.6,p[1]-1.8,1.9,1.9,'#fffbe0')}
+ at(c,0,y,0,1,()=>{const d='M-62 34L-62 -16L-44 -16L-44 -34L-20 -34L-20 -50L20 -50L20 -34L44 -34L44 -16L62 -16L62 34Q62 44 52 44L-52 44Q-62 44 -62 34Z';rr(c,-8,-62,16,16,5,'#ffd75a',4,O);fs(c,d,'#ffc93a',9);fs(c,d,'#ffc93a');
+  for(const[x0,y0]of[[-34,-24],[-11,-39],[11,-39],[34,-24],[-11,-24],[11,-24]])rr(c,x0-6,y0-6,12,12,1.5,'#a83a28',2.4,O);
+  rr(c,-56,-13,112,50,5,'#17121c',4,O);text(c,'O BLOCK',0,21,24,'#ffffff',{f:'Rubik',w:'900',sw:6,st:'#c8302c'});
+  for(let i=0;i<13;i++)for(const yy of[-13,37])el(c,-54+i*9,yy,3.1,3.1,'#fffdf0',1.4,'#a8782a');
+  for(const[x,yy,r]of[[-50,-22,14],[56,30,12],[24,-46,10]])at(c,x,yy,.3,1,()=>poly(c,[0,1,2,3,4,5,6,7].map(i=>{const g=i%2?r*.2:r;return[Math.cos(i*PI/4)*g,Math.sin(i*PI/4)*g]}),'#fff'))})};
+// ---------- Вон ----------
+CAST.vont={...CAST.von,chain:0,logo:' ',col:'#23262f',col2:'#e8dcc0',sleeve:'#b02a2a',trim:'#e8dcc0',iris:'#ff1c10',eye:1.16,brow:1.5};CAST.vont.id='vont';
+// глаза: злой прищур, красная радужка, свечение вокруг
+const glow=(c)=>{for(const m of[-1,1]){const x=15+m*36,y=11,ly=t=>-13-m*t*9+Math.abs(t)*2;el(c,x-m*3,y-4,33,25,'#7d5038');soft(c,x,y-6,46,34,'#1c0508',.7);
+  c.save();c.translate(x,y);c.beginPath();c.moveTo(-32,ly(-1));c.quadraticCurveTo(0,ly(0)+4,32,ly(1));c.lineTo(32,40);c.lineTo(-32,40);c.closePath();c.clip();
+  el(c,0,1,22,21,O);el(c,0,1,18.6,17.6,'#b80806');el(c,0,3,15.5,14.4,'#ff1708');el(c,0,9,10.5,7,'#ff7a40');el(c,0,1,6.2,8.2,'#140203');el(c,-7.5,-3,3.8,3.8,'#fff2ea');c.restore();
+  c.beginPath();c.moveTo(x-27,y+ly(-1)+(m<0?-1:1));c.quadraticCurveTo(x,y+ly(0)+4,x+27,y+ly(1)+(m<0?1:-1));c.strokeStyle=O;c.lineWidth=7;c.lineCap='round';c.stroke();
+  c.save();c.globalCompositeOperation='lighter';soft(c,x,y+5,58,38,'#ff1404',.42);c.restore()}};
+soft(c,580,420,540,540,'#ff2a18',.34);
+person(c,CAST.vont,{...FACE,...E.angry,...G.hang,x:580,y:1652,s:2.8,f:1,seed:2,noShadow:1,look:[0,0],brow:[-1.05,-.25],smile:-.75,open:0,held:chain,headtop:glow},T);
+// ---------- надпись ----------
+const word=(s,x,y,z,col,sx,r)=>{w.save();w.translate(x,y);w.rotate(r);w.transform(1,0,-.1,1,0,0);w.scale(sx,1);const o={f:'Rubik',w:'900'};text(w,s,7,16,z,O,{...o,sw:z*.28,st:O});text(w,s,0,0,z,col,{...o,sw:z*.24,st:O});text(w,s,0,0,z,col,o);w.restore()};
+word('РЭПЕР',1376,ask?772:760,190,'#ffffff',.94,-.02);word(ask?'УБИЙЦА?':'УБИЙЦА',1376,ask?966:972,ask?196:208,'#ff2b1e',.94,-.02);
+const tag=(s,x,y,a)=>at(w,x,y,a,1,()=>{const z=44;w.font=`900 ${z}px Rubik`;const W=w.measureText(s).width+36;rr(w,-W/2,-33,W,62,9,'#ffd21f',7,O);text(w,s,0,16,z,O,{f:'Rubik',w:'900'})});
+tag('LIL DURK',1118,142,-.03);tag('CHIEF KEEF',1440,100,.02);tag('BOOKA 600',1762,178,-.02);
+// ---------- свет и шейдеры ----------
+l.fillStyle='#000';l.fillRect(0,0,480,270);const L={...LT.get('yarde'),d:[.35,-.94],rim:[1.3,.42,.3,1.25],glows:[[580,420,620,'#ff2a18',.3],[960,300,700,'#ff6a30',.26],[1340,200,520,'#ff9a50',.18]],rays:[],dust:34,dustc:'#ffb090',vig:.42,sh:[-16,18,.36],sat:1.16,con:.26,bloom:.55,warm:[.04,0,-.02],cool:[.01,-.01,.02]};
+l.save();l.scale(.25,.25);LT.paint(l,L,q,(g,d)=>SETS.xf(g,[960,540,1],d));l.restore();
+const out=Buffer.alloc(1920*1080*4);FX.frame(cv.b.data(),cv.f.data(),cv.o.data(),cv.l.data(),LT.params(L,{dof:1.6}),out,0);
+const t=createCanvas(1920,1080);t.getContext('2d').putImageData(new ImageData(new Uint8ClampedArray(out.buffer,out.byteOffset,out.length),1920,1080),0,0);
+const o=createCanvas(1280,720);o.getContext('2d').drawImage(t,0,0,1280,720);require('fs').writeFileSync(process.argv[2]||'out/thumbnail_oblock.png',o.toBuffer('image/png'));
