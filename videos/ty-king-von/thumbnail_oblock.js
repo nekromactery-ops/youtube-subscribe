@@ -24,17 +24,22 @@ pal('bookat',1772,1290,1.86,'hard',{f:-1,seed:6});
 pal('durkt',1130,1250,1.86,'hard',{f:-1});
 pal('keef',1456,1262,1.86,'hard',{f:-1,seed:4,headtop:shades});
 c.save();c.globalCompositeOperation='source-atop';c.fillStyle=grad(c,0,200,0,1080,'rgba(70,0,24,.20)','rgba(24,0,16,.60)');c.fillRect(0,0,1920,1080);c.restore();
-// ---------- цепь: вся в белых бриллиантах, подвеска своя, дом с окнами-камнями ----------
+// ---------- цепь: вся в белых бриллиантах, вместо подвески буквы O BLOCK, выложенные камнями ----------
 const D8=[0,1,2,3,4,5,6,7],star=(g,x,y,r,a=.2)=>at(g,x,y,a,1,()=>poly(g,D8.map(i=>{const k=i%2?r*.16:r;return[Math.cos(i*PI/4)*k,Math.sin(i*PI/4)*k]}),'#fff'));
 // огранка: светлая площадка, холодные грани, блик
 const gem=(g,x,y,r,k=0)=>{el(g,x,y,r,r,['#dcebfb','#eef6ff','#c6dcf4'][Math.floor(rnd(k)*3)]);poly(g,[[x+r*.1,y+r*.95],[x+r*.95,y],[x+r*.45,y+r*.1]],'#9db9dc');poly(g,[[x-r*.95,y+r*.1],[x-r*.2,y+r*.95],[x-r*.2,y+r*.4]],'#b6cdea');el(g,x-r*.12,y-r*.16,r*.52,r*.48,'#ffffff')};
-const pave=(g,path,x0,y0,x1,y1,r)=>{fs(g,path,'#7f97ba',0);g.save();g.clip(new K.Path2D(path));let n=0;for(let y=y0,q=0;y<y1+r;y+=r*1.74,q++)for(let x=x0+(q%2?r:0);x<x1+r;x+=r*2)gem(g,x,y,r*.98,n++*1.7+3);g.restore()};
+// буква: россыпь камней, вырезанная по форме буквы, вокруг светлая оправа и тёмный контур
+const Z=8,letter=(g,ch,x,y,r,size)=>{const N=size*1.5*Z,k=createCanvas(N,N),h=k.getContext('2d'),f={f:'Rubik',w:'800'};h.scale(Z,Z);h.fillStyle='#86a0c6';h.fillRect(0,0,N,N);const R=2.35;let n=ch.charCodeAt(0);for(let yy=0,q=0;yy<size*1.5;yy+=R*1.74,q++)for(let xx=q%2?R:0;xx<size*1.5;xx+=R*2)gem(h,xx,yy,R*.98,n++*1.7);
+ h.globalCompositeOperation='destination-in';text(h,ch,size*.75,size*1.05,size,'#000',f);
+ at(g,x,y,r,1,()=>{text(g,ch,0,0,size,O,{...f,sw:11,st:O});text(g,ch,0,0,size,'#f6fbff',{...f,sw:3,st:'#f6fbff'});g.drawImage(k,-size*.75,-size*1.05,size*1.5,size*1.5)})};
 const chain=(c,sh)=>{const y=sh+117,n=15,pt=u=>{const a=1-u;return[a*a*a*-52+3*a*a*u*-62+3*a*u*u*62+u*u*u*52,a*a*a*(sh-10)+3*a*a*u*(sh+76)+3*a*u*u*(sh+76)+u*u*u*(sh-10)]};
  for(let i=0;i<=n;i++){const p=pt(i/n);el(c,p[0],p[1],10.8,10.8,O)}for(let i=0;i<=n;i++){const p=pt(i/n);el(c,p[0],p[1],8.2,8.2,O);gem(c,p[0],p[1],6.9,i)}
- at(c,0,y,0,.98,()=>{const d='M-64 40L-64 -14L-46 -14L-46 -33L-23 -33L-23 -50L23 -50L23 -33L46 -33L46 -14L64 -14L64 40Q64 48 56 48L-56 48Q-64 48 -64 40Z';el(c,0,-56,10,9,O);gem(c,0,-56,7,4);
-  fs(c,d,'#f4f9ff',10);pave(c,d,-66,-52,66,50,4.1);fs(c,d,null,3.2,'#ffffff');fs(c,d,null,1.1,'#8ea6c8');
-  for(const[x,yy]of[[-34,-22],[-11.5,-37],[11.5,-37],[34,-22],[-11.5,-20],[11.5,-20]]){rr(c,x-7,yy-6.5,14,13,2,'#e4f1ff',3,O);poly(c,[[x-6,yy+5.5],[x+6,yy-5.5],[x+6,yy+5.5]],'#a9c4e6');poly(c,[[x-5,yy-5],[x+1,yy-5],[x-5,yy+1]],'#ffffff')}
-  text(c,'O BLOCK',0,30,26,'#ffffff',{f:'Rubik',w:'900',sw:9,st:O});text(c,'O BLOCK',0,30,26,'#ffffff',{f:'Rubik',w:'900'})})};
+ // большая O висит на цепи, под ней BLOCK лёгкой дугой, ряды скреплены камнями
+ const row=(W,z,y0,k)=>{c.font=`800 ${z}px Rubik`;const ww=[...W].map(q=>c.measureText(q).width+5.4),all=ww.reduce((a,b)=>a+b,0);let x=-all/2;return[...W].map((q,i)=>{const m=x+ww[i]/2;x+=ww[i];return[q,m,y0-m*m*k,-m*k*1.6,z]})};
+ const ring=(x,yy,r)=>{el(c,x,yy,r+3.4,r+3.4,O);gem(c,x,yy,r,x+9)};
+ const top=row('O',49,sh+103,0),bot=row('BLOCK',43,sh+146,.0011);ring(0,sh+61,6);
+ for(const q of[...bot,...top])text(c,q[0],q[1],q[2],q[4],O,{f:'Rubik',w:'900',sw:16,st:O});
+ for(const x of[-9,9])ring(x,sh+109,4.4);for(const q of[...bot,...top])letter(c,...q)};
 // ---------- Вон ----------
 CAST.vont={...CAST.von,chain:0,logo:' ',col:'#23262f',col2:'#e8dcc0',sleeve:'#b02a2a',trim:'#e8dcc0',iris:'#ff1c10',eye:1.16,brow:1.5};CAST.vont.id='vont';
 // глаза: злой прищур, красная радужка, свечение вокруг
@@ -46,7 +51,7 @@ const glow=(c)=>{for(const m of[-1,1]){const x=15+m*36,y=11,ly=t=>-13-m*t*9+Math
 soft(c,580,420,540,540,'#ff2a18',.34);
 person(c,CAST.vont,{...FACE,...E.angry,...G.hang,la:[112,-172],ra:[-112,-172],x:580,y:1652,s:2.8,f:1,seed:2,noShadow:1,look:[0,0],brow:[-1.05,-.25],smile:-.75,open:0,held:chain,headtop:glow},T);
 // искры поверх шейдеров, чтобы камни светились белым
-for(const[x,y,z,a]of[[426,884,44,.1],[738,872,28,.4],[636,782,34,.15],[478,690,26,.3],[684,694,22,.1],[736,1010,36,.1],[440,1006,24,.4]]){w.save();w.globalCompositeOperation='source-over';soft(w,x,y,z*.9,z*.9,'#e6f2ff',.55);w.restore();star(w,x,y,z,a)}
+for(const[x,y,z,a]of[[532,770,40,.1],[634,836,24,.4],[392,884,36,.15],[478,690,26,.3],[684,694,22,.1],[766,950,34,.1],[566,966,24,.4]]){w.save();w.globalCompositeOperation='source-over';soft(w,x,y,z*.9,z*.9,'#e6f2ff',.55);w.restore();star(w,x,y,z,a)}
 // ---------- надпись ----------
 const word=(s,x,y,z,col,sx,r)=>{w.save();w.translate(x,y);w.rotate(r);w.transform(1,0,-.1,1,0,0);w.scale(sx,1);const o={f:'Rubik',w:'900'};text(w,s,7,16,z,O,{...o,sw:z*.28,st:O});text(w,s,0,0,z,col,{...o,sw:z*.24,st:O});text(w,s,0,0,z,col,o);w.restore()};
 word('РЭПЕР',1376,ask?772:760,190,'#ffffff',.94,-.02);word(ask?'УБИЙЦА?':'УБИЙЦА',1376,ask?966:972,ask?196:208,'#ff2b1e',.94,-.02);
