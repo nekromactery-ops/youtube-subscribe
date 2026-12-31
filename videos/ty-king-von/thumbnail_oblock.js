@@ -1,10 +1,11 @@
 // Обложка 1280x720 «Рэпер-убийца»: Вон крупно, красные глаза, цепь O BLOCK, за спиной друзья и кирпичные дома двора
-// W=2 (по умолчанию) — «Убивал за свой район» и стрелка, W=1 — «Рэпер убийца»
+// W=3 (по умолчанию) — «Самый опасный в Чикаго», на фоне только О-Блок; W=2 — «Убивал за свой район» и стрелка, W=1 — «Рэпер убийца»
 // Q=1 (по умолчанию) — со знаком вопроса, Q=0 — без него: W=2 Q=1 node thumbnail_oblock.js out/файл.png
 const K=require('./core');const {createCanvas,PI,TAU,el,rr,at,text,soft,fs,poly,line,rnd,lerp,al,dk,lt,grad}=K;const {ImageData}=require('@napi-rs/canvas');const SETS=require('./sets'),LT=require('./light'),FX=require('./build/fx.node'),{person}=require('./toon'),{CAST,E,G}=require('./cast'),{FACE}=require('./engine');const O='#120d14';
-const ask=process.env.Q!=='0',W2=process.env.W!=='1';
+const ask=process.env.Q!=='0',WV=process.env.W||'3',W2=WV!=='1',W3=WV==='3';
 const cv={b:createCanvas(1920,1080),f:createCanvas(1920,1080),o:createCanvas(1920,1080),l:createCanvas(480,270)},b=cv.b.getContext('2d'),c=cv.f.getContext('2d'),w=cv.o.getContext('2d'),l=cv.l.getContext('2d');const T=2.2,q={T:.4,t:0,sh:{},n:()=>1};
 // ---------- двор: небо и дома из ролика, поверх крупная кирпичная кладка ----------
+if(W3)require('./oblock_bg').draw(b);else{
 SETS.draw(b,'yarde',[960,330,1.28],q);
 b.fillStyle=grad(b,0,0,0,1080,'rgba(120,10,20,.42)','rgba(40,4,20,.62)');b.fillRect(0,0,1920,1080);
 function wall(x0,x1,seed,top=-20){const g=b,W=x1-x0;g.save();g.beginPath();g.rect(x0,top,W,1120);g.clip();g.fillStyle='#54191a';g.fillRect(x0,-20,W,1120);
@@ -14,11 +15,11 @@ function win(x,y,s,lit){at(b,x,y,0,s,()=>{const g=b;rr(g,-70,-92,140,178,4,'#e0c
 wall(470,1500,5,176);for(const[x,k]of[[620,1],[830,0],[1040,1],[1250,0],[1430,1]])for(const y of[330,560])win(x,y,.8,(k+(y>400))%2);rr(b,446,140,1078,44,0,'#d8b890',8,O);b.fillStyle='rgba(50,4,30,.12)';b.fillRect(474,184,1022,900);
 wall(-20,470,3);wall(1500,1940,9);for(const[x,y,s,k]of[[120,170,1,1],[340,170,1,0],[120,470,1,0],[340,470,1,1],[1610,150,1,1],[1830,150,1,0],[1610,450,1,0],[1830,450,1,1]])win(x,y,s,k);
 rr(b,-20,-30,496,58,0,'#d8b890',8,O);rr(b,1494,-30,450,58,0,'#d8b890',8,O);
-b.fillStyle=grad(b,0,0,0,1080,'rgba(60,0,30,.08)','rgba(20,0,16,.5)');b.fillRect(0,0,1920,1080);
+b.fillStyle=grad(b,0,0,0,1080,'rgba(60,0,30,.08)','rgba(20,0,16,.5)');b.fillRect(0,0,1920,1080);}
 // ---------- друзья ----------
 CAST.keef={...CAST.durk,skin:'#6a4230',hair:'#1c1418',hi:'#8a6a4a',style:'dreads',dl:1.45,tip:'#c89a4a',tl:.6,body:'hoodie',col:'#2f7a78',goat:.75,chain:1};
 CAST.durkt={...CAST.durk,chain:1};CAST.bookat={...CAST.booka,chain:1};for(const k of['keef','durkt','bookat'])CAST[k].id=k;
-const pal=(id,x,y,s,e,o={})=>person(c,CAST[id],{...FACE,...E[e],...G.hang,x,y,s,f:1,seed:3,noShadow:1,look:[0,0],...o},T);
+const pal=(id,x,y,s,e,o={})=>W3?0:person(c,CAST[id],{...FACE,...E[e],...G.hang,x,y,s,f:1,seed:3,noShadow:1,look:[0,0],...o},T);
 const shades=(c)=>{for(const s of[-1,1]){rr(c,15+s*35-31,-14,62,42,13,'#17141c',5,O);poly(c,[[15+s*35-20,18],[15+s*35-4,-8],[15+s*35+7,-8],[15+s*35-9,18]],'rgba(255,120,110,.5)')}line(c,[[10,-2],[20,-2]],8,O)};
 pal('f3',150,1290,1.86,'hard',{seed:5});
 pal('bookat',1772,1290,1.86,'hard',{f:-1,seed:6});
@@ -65,7 +66,7 @@ for(const[x,y,z,a]of[[510,800,42,.1],[668,872,26,.4],[424,946,32,.15],[462,694,2
 // ---------- надпись ----------
 const word=(s,x,y,z,col,sx,r)=>{w.save();w.translate(x,y);w.rotate(r);w.transform(1,0,-.1,1,0,0);w.scale(sx,1);const o={f:'Rubik',w:'900'};text(w,s,7,16,z,O,{...o,sw:z*.28,st:O});text(w,s,0,0,z,col,{...o,sw:z*.24,st:O});text(w,s,0,0,z,col,o);w.restore()};
 if(!W2){word('РЭПЕР',1376,ask?772:760,190,'#ffffff',.94,-.02);word(ask?'УБИЙЦА?':'УБИЙЦА',1376,ask?966:972,ask?196:208,'#ff2b1e',.94,-.02);}
-else{word('УБИВАЛ',1366,790,218,'#ff2b1e',.94,-.02);word(ask?'ЗА СВОЙ РАЙОН?':'ЗА СВОЙ РАЙОН',1366,956,ask?112:120,'#ffffff',.94,-.02);
+else{if(W3){word('САМЫЙ',1378,752,118,'#ffffff',.94,-.02);word('ОПАСНЫЙ',1378,908,180,'#ff2b1e',.94,-.02);word('В ЧИКАГО',1378,1024,118,'#ffffff',.94,-.02)}else{word('УБИВАЛ',1366,790,218,'#ff2b1e',.94,-.02);word(ask?'ЗА СВОЙ РАЙОН?':'ЗА СВОЙ РАЙОН',1366,956,ask?112:120,'#ffffff',.94,-.02)}
  // красная стрелка на Вона: белая кайма, тёмный контур, блик
  const P0=[40,64],P1=[190,6],P2=[318,150],bz=u=>{const a=1-u;return[a*a*P0[0]+2*a*u*P1[0]+u*u*P2[0],a*a*P0[1]+2*a*u*P1[1]+u*u*P2[1]]},A=Math.atan2(P2[1]-P1[1],P2[0]-P1[0]),nx=-Math.sin(A),ny=Math.cos(A),dx=Math.cos(A),dy=Math.sin(A);
  const up=[],dn=[],m=26,e=.80;for(let k=0;k<=m;k++){const u=k/m*e,p=bz(u),n=bz(u+.01),t=Math.atan2(n[1]-p[1],n[0]-p[0]),h=lerp(15,29,k/m);up.push([p[0]-Math.sin(t)*h,p[1]+Math.cos(t)*h]);dn.push([p[0]+Math.sin(t)*h,p[1]-Math.cos(t)*h])}
@@ -73,10 +74,10 @@ else{word('УБИВАЛ',1366,790,218,'#ff2b1e',.94,-.02);word(ask?'ЗА СВО�
  const pth=new K.Path2D('M'+arr.map(q=>q.join(' ')).join('L')+'Z');w.save();w.lineJoin='round';w.save();w.translate(6,12);w.strokeStyle='rgba(10,4,10,.55)';w.lineWidth=40;w.stroke(pth);w.restore();
  for(const[col,lw]of[[O,40],['#ffffff',24],[O,8]]){w.strokeStyle=col;w.lineWidth=lw;w.stroke(pth)}w.fillStyle='#ff1f14';w.fill(pth);w.clip(pth);w.beginPath();for(let k=0;k<=m;k++){const q=bz(k/m*.82);w[k?'lineTo':'moveTo'](q[0]+3,q[1]-9)}w.strokeStyle='rgba(255,170,150,.75)';w.lineWidth=8;w.lineCap='round';w.stroke();w.restore()}
 const tag=(s,x,y,a)=>at(w,x,y,a,1,()=>{const z=44;w.font=`900 ${z}px Rubik`;const W=w.measureText(s).width+36;rr(w,-W/2,-33,W,62,9,'#ffd21f',7,O);text(w,s,0,16,z,O,{f:'Rubik',w:'900'})});
-tag('LIL DURK',1118,142,-.03);tag('CHIEF KEEF',1440,100,.02);tag('BOOKA 600',1762,178,-.02);
+if(W3){const k=1.0;at(w,1476,66,-.02,k,()=>{const z=58;w.font=`900 ${z}px Rubik`;const W=w.measureText('O BLOCK').width+118;rr(w,-W/2,-44,W,84,14,'#ffd21f',9,O);text(w,'O BLOCK',32,21,z,O,{f:'Rubik',w:'900'});at(w,-W/2+48,30,0,.36,()=>{fs(w,'M0 0C-50 -70 -66 -90 -66 -126C-66 -164 -36 -192 0 -192C36 -192 66 -164 66 -126C66 -90 50 -70 0 0Z','#e0241c',16);el(w,0,-126,27,27,'#fff',10)})})}else{tag('LIL DURK',1118,142,-.03);tag('CHIEF KEEF',1440,100,.02);tag('BOOKA 600',1762,178,-.02)}
 // ---------- свет и шейдеры ----------
-l.fillStyle='#000';l.fillRect(0,0,480,270);const L={...LT.get('yarde'),d:[.35,-.94],rim:[1.3,.42,.3,1.25],glows:[[580,420,620,'#ff2a18',.3],[960,300,700,'#ff6a30',.26],[1340,200,520,'#ff9a50',.18]],rays:[],dust:34,dustc:'#ffb090',vig:.42,sh:[-16,18,.36],sat:1.16,con:.26,bloom:.55,warm:[.04,0,-.02],cool:[.01,-.01,.02]};
+l.fillStyle='#000';l.fillRect(0,0,480,270);const L={...LT.get('yarde'),d:[.35,-.94],rim:[1.3,.42,.3,1.25],glows:W3?[[580,420,560,'#ff2a18',.26],[1405,430,620,'#ffb060',.2]]:[[580,420,620,'#ff2a18',.3],[960,300,700,'#ff6a30',.26],[1340,200,520,'#ff9a50',.18]],rays:[],dust:34,dustc:'#ffb090',vig:.42,sh:[-16,18,.36],sat:1.16,con:.26,bloom:.55,warm:[.04,0,-.02],cool:[.01,-.01,.02]};
 l.save();l.scale(.25,.25);LT.paint(l,L,q,(g,d)=>SETS.xf(g,[960,540,1],d));l.restore();
-const out=Buffer.alloc(1920*1080*4);FX.frame(cv.b.data(),cv.f.data(),cv.o.data(),cv.l.data(),LT.params(L,{dof:1.6}),out,0);
+const out=Buffer.alloc(1920*1080*4);FX.frame(cv.b.data(),cv.f.data(),cv.o.data(),cv.l.data(),LT.params(L,{dof:W3?.7:1.6}),out,0);
 const t=createCanvas(1920,1080);t.getContext('2d').putImageData(new ImageData(new Uint8ClampedArray(out.buffer,out.byteOffset,out.length),1920,1080),0,0);
-const o=createCanvas(1280,720);o.getContext('2d').drawImage(t,0,0,1280,720);require('fs').writeFileSync(process.argv[2]||'out/thumbnail_raion.png',o.toBuffer('image/png'));
+const o=createCanvas(1280,720);o.getContext('2d').drawImage(t,0,0,1280,720);require('fs').writeFileSync(process.argv[2]||'out/thumbnail_chicago.png',o.toBuffer('image/png'));
