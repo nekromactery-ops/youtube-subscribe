@@ -24,14 +24,17 @@ pal('bookat',1772,1290,1.86,'hard',{f:-1,seed:6});
 pal('durkt',1130,1250,1.86,'hard',{f:-1});
 pal('keef',1456,1262,1.86,'hard',{f:-1,seed:4,headtop:shades});
 c.save();c.globalCompositeOperation='source-atop';c.fillStyle=grad(c,0,200,0,1080,'rgba(70,0,24,.20)','rgba(24,0,16,.60)');c.fillRect(0,0,1920,1080);c.restore();
-// ---------- цепь: своя подвеска, кирпичная башня в золоте и камнях ----------
-const chain=(c,sh)=>{const y=sh+112,n=26,pt=u=>{const a=1-u,x=a*a*a*-44+3*a*a*u*-60+3*a*u*u*60+u*u*u*44,yy=a*a*a*(sh-8)+3*a*a*u*(sh+66)+3*a*u*u*(sh+66)+u*u*u*(sh-8);return[x,yy]};
- for(let i=0;i<=n;i++){const p=pt(i/n);el(c,p[0],p[1],7.4,7.4,O)}for(let i=0;i<=n;i++){const p=pt(i/n);el(c,p[0],p[1],5.6,5.6,i%2?'#ffd75a':'#e8a82c');el(c,p[0]-1.6,p[1]-1.8,1.9,1.9,'#fffbe0')}
- at(c,0,y,0,1,()=>{const d='M-62 34L-62 -16L-44 -16L-44 -34L-20 -34L-20 -50L20 -50L20 -34L44 -34L44 -16L62 -16L62 34Q62 44 52 44L-52 44Q-62 44 -62 34Z';rr(c,-8,-62,16,16,5,'#ffd75a',4,O);fs(c,d,'#ffc93a',9);fs(c,d,'#ffc93a');
-  for(const[x0,y0]of[[-34,-24],[-11,-39],[11,-39],[34,-24],[-11,-24],[11,-24]])rr(c,x0-6,y0-6,12,12,1.5,'#a83a28',2.4,O);
-  rr(c,-56,-13,112,50,5,'#17121c',4,O);text(c,'O BLOCK',0,21,24,'#ffffff',{f:'Rubik',w:'900',sw:6,st:'#c8302c'});
-  for(let i=0;i<13;i++)for(const yy of[-13,37])el(c,-54+i*9,yy,3.1,3.1,'#fffdf0',1.4,'#a8782a');
-  for(const[x,yy,r]of[[-50,-22,14],[56,30,12],[24,-46,10]])at(c,x,yy,.3,1,()=>poly(c,[0,1,2,3,4,5,6,7].map(i=>{const g=i%2?r*.2:r;return[Math.cos(i*PI/4)*g,Math.sin(i*PI/4)*g]}),'#fff'))})};
+// ---------- цепь: вся в белых бриллиантах, подвеска своя, дом с окнами-камнями ----------
+const D8=[0,1,2,3,4,5,6,7],star=(g,x,y,r,a=.2)=>at(g,x,y,a,1,()=>poly(g,D8.map(i=>{const k=i%2?r*.16:r;return[Math.cos(i*PI/4)*k,Math.sin(i*PI/4)*k]}),'#fff'));
+// огранка: светлая площадка, холодные грани, блик
+const gem=(g,x,y,r,k=0)=>{el(g,x,y,r,r,['#dcebfb','#eef6ff','#c6dcf4'][Math.floor(rnd(k)*3)]);poly(g,[[x+r*.1,y+r*.95],[x+r*.95,y],[x+r*.45,y+r*.1]],'#9db9dc');poly(g,[[x-r*.95,y+r*.1],[x-r*.2,y+r*.95],[x-r*.2,y+r*.4]],'#b6cdea');el(g,x-r*.12,y-r*.16,r*.52,r*.48,'#ffffff')};
+const pave=(g,path,x0,y0,x1,y1,r)=>{fs(g,path,'#7f97ba',0);g.save();g.clip(new K.Path2D(path));let n=0;for(let y=y0,q=0;y<y1+r;y+=r*1.74,q++)for(let x=x0+(q%2?r:0);x<x1+r;x+=r*2)gem(g,x,y,r*.98,n++*1.7+3);g.restore()};
+const chain=(c,sh)=>{const y=sh+117,n=15,pt=u=>{const a=1-u;return[a*a*a*-52+3*a*a*u*-62+3*a*u*u*62+u*u*u*52,a*a*a*(sh-10)+3*a*a*u*(sh+76)+3*a*u*u*(sh+76)+u*u*u*(sh-10)]};
+ for(let i=0;i<=n;i++){const p=pt(i/n);el(c,p[0],p[1],10.8,10.8,O)}for(let i=0;i<=n;i++){const p=pt(i/n);el(c,p[0],p[1],8.2,8.2,O);gem(c,p[0],p[1],6.9,i)}
+ at(c,0,y,0,.98,()=>{const d='M-64 40L-64 -14L-46 -14L-46 -33L-23 -33L-23 -50L23 -50L23 -33L46 -33L46 -14L64 -14L64 40Q64 48 56 48L-56 48Q-64 48 -64 40Z';el(c,0,-56,10,9,O);gem(c,0,-56,7,4);
+  fs(c,d,'#f4f9ff',10);pave(c,d,-66,-52,66,50,4.1);fs(c,d,null,3.2,'#ffffff');fs(c,d,null,1.1,'#8ea6c8');
+  for(const[x,yy]of[[-34,-22],[-11.5,-37],[11.5,-37],[34,-22],[-11.5,-20],[11.5,-20]]){rr(c,x-7,yy-6.5,14,13,2,'#e4f1ff',3,O);poly(c,[[x-6,yy+5.5],[x+6,yy-5.5],[x+6,yy+5.5]],'#a9c4e6');poly(c,[[x-5,yy-5],[x+1,yy-5],[x-5,yy+1]],'#ffffff')}
+  text(c,'O BLOCK',0,30,26,'#ffffff',{f:'Rubik',w:'900',sw:9,st:O});text(c,'O BLOCK',0,30,26,'#ffffff',{f:'Rubik',w:'900'})})};
 // ---------- Вон ----------
 CAST.vont={...CAST.von,chain:0,logo:' ',col:'#23262f',col2:'#e8dcc0',sleeve:'#b02a2a',trim:'#e8dcc0',iris:'#ff1c10',eye:1.16,brow:1.5};CAST.vont.id='vont';
 // глаза: злой прищур, красная радужка, свечение вокруг
@@ -41,7 +44,9 @@ const glow=(c)=>{for(const m of[-1,1]){const x=15+m*36,y=11,ly=t=>-13-m*t*9+Math
   c.beginPath();c.moveTo(x-27,y+ly(-1)+(m<0?-1:1));c.quadraticCurveTo(x,y+ly(0)+4,x+27,y+ly(1)+(m<0?1:-1));c.strokeStyle=O;c.lineWidth=7;c.lineCap='round';c.stroke();
   c.save();c.globalCompositeOperation='lighter';soft(c,x,y+5,58,38,'#ff1404',.42);c.restore()}};
 soft(c,580,420,540,540,'#ff2a18',.34);
-person(c,CAST.vont,{...FACE,...E.angry,...G.hang,x:580,y:1652,s:2.8,f:1,seed:2,noShadow:1,look:[0,0],brow:[-1.05,-.25],smile:-.75,open:0,held:chain,headtop:glow},T);
+person(c,CAST.vont,{...FACE,...E.angry,...G.hang,la:[112,-172],ra:[-112,-172],x:580,y:1652,s:2.8,f:1,seed:2,noShadow:1,look:[0,0],brow:[-1.05,-.25],smile:-.75,open:0,held:chain,headtop:glow},T);
+// искры поверх шейдеров, чтобы камни светились белым
+for(const[x,y,z,a]of[[426,884,44,.1],[738,872,28,.4],[636,782,34,.15],[478,690,26,.3],[684,694,22,.1],[736,1010,36,.1],[440,1006,24,.4]]){w.save();w.globalCompositeOperation='source-over';soft(w,x,y,z*.9,z*.9,'#e6f2ff',.55);w.restore();star(w,x,y,z,a)}
 // ---------- надпись ----------
 const word=(s,x,y,z,col,sx,r)=>{w.save();w.translate(x,y);w.rotate(r);w.transform(1,0,-.1,1,0,0);w.scale(sx,1);const o={f:'Rubik',w:'900'};text(w,s,7,16,z,O,{...o,sw:z*.28,st:O});text(w,s,0,0,z,col,{...o,sw:z*.24,st:O});text(w,s,0,0,z,col,o);w.restore()};
 word('РЭПЕР',1376,ask?772:760,190,'#ffffff',.94,-.02);word(ask?'УБИЙЦА?':'УБИЙЦА',1376,ask?966:972,ask?196:208,'#ff2b1e',.94,-.02);
