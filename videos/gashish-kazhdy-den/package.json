@@ -1,0 +1,15 @@
+{
+  "name": "sto-rubley-za-pravdu",
+  "version": "1.0.0",
+  "description": "Что, если бы за каждую правду тебе платили 100 рублей?",
+  "main": "render.js",
+  "scripts": {
+    "test": "echo \"Error: no test specified\" && exit 1"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "dependencies": {
+    "@napi-rs/canvas": "^1.2.1"
+  }
+}

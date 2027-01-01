@@ -4,3 +4,4 @@ node_modules/
 # готовые ролики больше лимита GitHub (100 МБ на файл), собираются через build.sh
 videos/ty-king-von/out/*.mp4
 videos/kazhdy-den-novy-god/out/*.mp4
+videos/gashish-kazhdy-den/out/*.mp4
