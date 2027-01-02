@@ -8,6 +8,6 @@ bash shader/build.sh
 N=24; rm -f build/prog_*; seq 0 $((N-1)) | xargs -P "$P" -I{} node render.js video {} $N
 if grep -L done build/prog_* | grep .; then echo 'эти части не дорисованы'; exit 1; fi
 for ((k=0;k<N;k++)); do echo "file 'part_$k.mp4'"; done > build/list.txt
-ffmpeg -y -loglevel error -f concat -safe 0 -i build/list.txt -i build/mix.wav -c:v copy -c:a aac -b:a 192k -shortest -movflags +faststart out/zhizn_lil_pipa_hq.mp4
+ffmpeg -y -loglevel error -f concat -safe 0 -i build/list.txt -i build/mix.wav -af "aresample=192000,alimiter=limit=0.80:level=false:attack=2:release=60,aresample=48000" -c:v copy -c:a aac -b:a 192k -shortest -movflags +faststart out/zhizn_lil_pipa_hq.mp4
 # лёгкая версия для телефона
 ffmpeg -y -loglevel error -i out/zhizn_lil_pipa_hq.mp4 -vf hqdn3d=2:1.5:5:5 -c:v libx264 -preset medium -tune animation -crf 31 -g 96 -pix_fmt yuv420p -c:a aac -b:a 128k -movflags +faststart out/zhizn_lil_pipa.mp4
