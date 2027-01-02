@@ -4,7 +4,7 @@
 set -euo pipefail; cd "$(dirname "$0")"; PY="${PYTHON:-python3}"; P="${PARTS:-4}"
 mkdir -p build/voice out; [ -d node_modules ] || npm i
 bash shader/build.sh
-[ -n "${NOVOICE:-}" ] || "$PY" voice/gen.py 1; "$PY" timeline.py --words; "$PY" audio.py; "$PY" srt.py; "$PY" descr.py; V=1 node thumbnail.js out/thumbnail.png; V=2 node thumbnail.js out/thumbnail_den143.png; V=3 node thumbnail.js out/thumbnail_odin_raz.png
+[ -n "${NOVOICE:-}" ] || "$PY" voice/gen.py 1; "$PY" timeline.py --words; "$PY" audio.py; "$PY" srt.py; "$PY" descr.py; V=1 node thumbnail.js out/thumbnail.png; V=2 node thumbnail.js out/thumbnail_den143.png; V=3 node thumbnail.js out/thumbnail_odin_raz.png; V=4 node thumbnail.js out/thumbnail_podezd.png
 N=24; rm -f build/prog_*; seq 0 $((N-1)) | xargs -P "$P" -I{} node render.js video {} $N
 if grep -L done build/prog_* | grep .; then echo 'эти части не дорисованы'; exit 1; fi
 for ((k=0;k<N;k++)); do echo "file 'part_$k.mp4'"; done > build/list.txt
