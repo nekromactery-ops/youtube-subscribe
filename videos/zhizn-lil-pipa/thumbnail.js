@@ -1,4 +1,4 @@
-// Обложки 1280x720 из тех же декораций и шейдеров, что и фильм. V=1: 1996 и 2017, V=2: половина Патрик, половина Лил Пип, V=3: пустая сцена, V=4: с Трейси у замка
+// Обложки 1280x720 из тех же декораций и шейдеров, что и фильм. V=1: 1996 и 2017, V=2: половина Патрик, половина Лил Пип, V=3: пустая сцена, V=4: с Трейси у замка, V=5: могила в разрезе, мама плачет
 // node thumbnail.js out/thumbnail.png
 const Q=require('./kit');const {createCanvas}=require('./core'),{ImageData}=require('@napi-rs/canvas'),fs=require('fs');const {lerp,at,text,rr,line,poly,soft,el,al,sit,glow,U,PR,castle,it,chick,O}=Q,PP=Q.P,F=Q.fs;const {frame,prep}=require('./engine'),FX=require('./build/fx.node');
 const V=process.env.V||'1',T=7.3;const W=1920,H=1080;
@@ -26,6 +26,12 @@ if(V=='1'){
 }else if(V=='3'){
  c.drawImage(shot({set:'st_b',off:1,cam:[960,560,1.1],back:(g,q)=>{PR.micstand(g,620,985,420)},a:{p:{n:'lpj',x:1360,y:1600,s:2.3,e:'sad',g:'hang',f:-1,noShadow:1,look:[-.4,.3]},k:{n:'chk',x:610,y:1000,s:0.01}},light:(l,q)=>{glow(l,1360,620,700,'#ffb0e0',.5);glow(l,620,600,500,'#cfe0ff',.4)},front:(g,q)=>{U.crowd(g,2.2,{rows:3,y:1130,jump:6,v:2,rim:'#8ab0ff'})},vig:.3}),0,0);
  word('ЕМУ БЫЛ',470,210,170,'#ffffff',-.03);word('21 ГОД',470,420,230,PINK,-.03);plate('ЖИЗНЬ ЛИЛ ПИПА',560,985,92,PINK,-.02);arrow(760,560,1080,640,-100);
+}else if(V=='5'){
+ // наверху у надгробия плачет мама, внизу в гробу спит Лил Пип, на него показывает стрелка
+ require('./sets_grave')(require('./sets').S);
+ c.drawImage(shot({set:'grave',a:{m:Q.kneel('lizb',1655,{y:632,s:1.34,e:'cry',g:'heart',f:-1,look:[-.5,.9],tilt:-.1,z:800}),p:{n:'lp',x:728,y:1276,s:1.64,e:'calm',g:'hang',la:[10,-262],ra:[-20,-238],rot:-1.52,tilt:.2,noShadow:1,z:1500}},
+  front:(g,q)=>{at(g,790,886,1.2,1.15,()=>PR.flowers(g,1,0))},light:(l,q)=>{glow(l,420,850,420,'#ffd0e4',.14);glow(l,1560,330,520,'#ffc8a0',.2)},sat:.1,vig:.3}),0,0);
+ word('УМЕР МОЛОДОЙ',570,160,118,'#ffffff',-.02);word('ЛЕГЕНДОЙ',560,350,176,PINK,-.02);arrow(905,500,632,722,-50);
 }else{
  c.drawImage(shot({set:'heav',cam:[960,560,1.05],back:(g,q)=>castle(g,965,900,1.15,1,q.T,{}),a:{p:{n:'lps',x:430,y:1560,s:2.15,e:'joy',g:'hang',f:1,noShadow:1,tilt:.04},t:{n:'tr',x:1490,y:1570,s:2.15,e:'joy',g:'hang',f:-1,noShadow:1,tilt:-.04}},light:(l,q)=>glow(l,960,500,800,'#ffd0f0',.3)}),0,0);
  word('ЛИЛ ПИП',960,190,190,'#ffffff',-.02);word('ВСЯ ЖИЗНЬ',960,1000,190,PINK,-.02);
