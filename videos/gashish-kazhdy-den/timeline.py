@@ -51,7 +51,7 @@ def load(k,l):
         r=l['r'] or '1';a=pitch(a,{'1':1.3,'2':1.04,'3':.84}[r],{'1':1.04,'2':1,'3':1}[r])
         if r=='3':a=a+.35*pad(pitch(a,.5),len(a));a=a+.3*np.roll(a,int(.021*SR))
     if l['who']=='dymbig':
-        b=pitch(a,.76,.95);s=pad(pitch(b,.5),len(b));b=b+.75*sosfilt(butter(2,420,fs=SR,output='sos'),s);b=b+.35*np.roll(b,int(.017*SR))+.25*np.roll(b,int(.041*SR));a=np.tanh(b/np.abs(b).max()*2.2)
+        b=pitch(a,.86,.95);s=pad(pitch(b,.5),len(b));b=b+.6*sosfilt(butter(2,420,fs=SR,output='sos'),s);b=b+.12*np.roll(b,int(.017*SR))+.05*np.roll(b,int(.041*SR));b=b+.7*sosfilt(butter(2,1800,'high',fs=SR,output='sos'),b);a=np.tanh(b/np.abs(b).max()*1.5)
     a=level(a,VOL.get(l['who']+('_'+l['r'] if l['r'] else ''),1))
     return a
 cache='build/words.json';W=json.load(open(cache)) if os.path.exists(cache) else {}
@@ -106,7 +106,7 @@ ir=np.random.default_rng(1).standard_normal(int(1.1*SR))*np.exp(-np.arange(int(1
 # эхо помещений: камеры и коридоры гулкие, суд просторный, улица почти сухая
 WET={'warn':.07,'hook1':.05,'hook2':.06,'title':.1,'home2':.04,'fork':.05,'br1':.13,'br2':.13,'br3':.15,'quit2':.06,'quit3':.07,'stat':.08,'pawn1':.05,'pawn2':.06,'exp1':.13,'body1':.1,'body2':.1,'par1':.05,'par2':.14,'par3':.12,'shop1':.14,'shop2':.12,'toha2':.17,'n143a':.07,'n143b':.07,'pol1':.11,'pol2':.09,'pol3':.09,'pol4':.1,'cl1':.06,'cl2':.1,'cl3':.05,'cl4':.07,'court':.15,'help':.04}
 for p,a,who,sid in parts:
-    w=WET.get(sid,.03)*(1 if who!='n' else .6)+(.16 if who=='dymbig' else 0)
+    w=WET.get(sid,.03)*(1 if who!='n' else .6)+(.04 if who=='dymbig' else 0)
     a=np.concatenate([a,np.zeros(int(.9*SR))]);y=a+w*fftconvolve(a,ir)[:len(a)];i=int(p*SR);y=y[:len(mix)-i];mix[i:i+len(y)]+=y
 sf.write('build/voice.wav',mix.astype(np.float32),SR);json.dump(dict(fps=FPS,dur=t,shots=out),open('build/timeline.json','w'),ensure_ascii=False)
 print(f'{t:.1f} с = {t/60:.2f} мин, сцен {len(out)}, реплик {len(parts)}, без звука {miss}')

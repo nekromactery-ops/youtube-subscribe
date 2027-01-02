@@ -324,7 +324,13 @@ if __name__=='__main__':
     H=441;ev=lambda x:gaussian_filter1d(np.sqrt((x[:len(x)//H*H].reshape(-1,H)**2).mean(1)),15);V=maximum_filter1d(ev(v),45);sp=np.clip(V/.02,0,1)
     lim=lambda x,d,lo:np.interp(np.arange(N),np.arange(len(V))*H,gaussian_filter1d(1-sp*(1-np.clip(V*10**(-d/20)/(ev(x)+1e-6),lo,1)),9))[:,None]
     dm=dm*lim((MU*dm*.95).mean(1),9,.3);df=df*lim((F*df).mean(1),7,.32)
-    da=(1-.45*dk)[:,None];o=v[:,None]*1.0+MU*dm*.95+(F+wf*.18)*df+A*da;o=np.tanh(o*1.05)/1.05
+    # великан говорит под гром: на его репликах фон и эффекты ещё тише
+    gm=np.ones(N)
+    for s in TL['shots']:
+        for b in s['beats']:
+            if b['who']=='dymbig':i=int((s['t']+b['t'])*SR);gm[max(0,i-SR//20):i+int(b['d']*SR)]=.55
+    gm=gaussian_filter1d(gm[::441],4);gm=np.interp(np.arange(N),np.arange(len(gm))*441,gm)[:,None];df=df*gm
+    da=(1-.45*dk)[:,None]*gm;o=v[:,None]*1.0+MU*dm*.95+(F+wf*.18)*df+A*da;o=np.tanh(o*1.05)/1.05
     sf.write('build/mix_raw.wav',o,SR);sf.write('build/stem_music.wav',MU*dm*.95,SR);sf.write('build/stem_fx.wav',F*df+A*da,SR)
     db=lambda x:round(20*np.log10(rms(x)),1);sp=dk>.6;print('эффектов',cnt,'фонов',len(G),'музыкальных кусков',len(segs));print('голос',db(v[sp]),'дБ; музыка под голосом',db((MU*dm*.95)[sp]),'; музыка без голоса',db((MU*dm*.95)[~sp]),'; эффекты',db(F[np.abs(F).sum(1)>.01]))
     subprocess.run(['ffmpeg','-y','-loglevel','error','-i','build/mix_raw.wav','-af','loudnorm=I=-14:TP=-1.2:LRA=11','-ar','48000','build/mix.wav'],check=True)
