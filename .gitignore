@@ -6,3 +6,4 @@ videos/ty-king-von/out/*.mp4
 videos/kazhdy-den-novy-god/out/*.mp4
 videos/gashish-kazhdy-den/out/*.mp4
 videos/zhizn-lil-pipa/out/*.mp4
+__pycache__/
